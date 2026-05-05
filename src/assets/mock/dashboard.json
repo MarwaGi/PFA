@@ -1,0 +1,40 @@
+{
+  "user": {
+    "nom": "Yasmine Benali",
+    "age": 28,
+    "scoreActuel": "MEDIUM",
+    "scoreLabel": "Attention recommandée",
+    "progression": 62,
+    "sessionsTotales": 8,
+    "prochainRdv": "Lundi 12 Mai · 15h00",
+    "specialiste": "Dr. Leila Hamdi"
+  },
+  "stats": [
+    { "label": "Sessions complétées", "value": "8",    "icon": "chat",     "color": "#23b7ad" },
+    { "label": "Score moyen",         "value": "LOW",  "icon": "heart",    "color": "#22c55e" },
+    { "label": "Jours actifs",        "value": "14",   "icon": "calendar", "color": "#6366f1" },
+    { "label": "Prochain RDV",        "value": "Lun",  "icon": "clock",    "color": "#f59e0b" }
+  ],
+  "scoreHistory": [
+    { "date": "25 Avr", "score": 30 },
+    { "date": "26 Avr", "score": 45 },
+    { "date": "27 Avr", "score": 40 },
+    { "date": "28 Avr", "score": 55 },
+    { "date": "29 Avr", "score": 50 },
+    { "date": "30 Avr", "score": 42 },
+    { "date": "01 Mai", "score": 38 }
+  ],
+  "planBienEtre": [
+    { "jour": "Lun", "tache": "10 min de respiration profonde", "fait": true  },
+    { "jour": "Mar", "tache": "Marche de 20 min en plein air",  "fait": true  },
+    { "jour": "Mer", "tache": "Journaling — 3 gratitudes",      "fait": false },
+    { "jour": "Jeu", "tache": "Méditation guidée 15 min",       "fait": false },
+    { "jour": "Ven", "tache": "Appel avec un proche",           "fait": false },
+    { "jour": "Sam", "tache": "Activité créative libre",        "fait": false },
+    { "jour": "Dim", "tache": "Bilan de la semaine",            "fait": false }
+  ],
+  "rdvProchains": [
+    { "id": 1, "specialiste": "Dr. Leila Hamdi",   "type": "Psychologue", "date": "Lun 12 Mai", "heure": "15h00", "mode": "Vidéo",    "status": "CONFIRME" },
+    { "id": 2, "specialiste": "Coach M. Tounsi",   "type": "Coach",       "date": "Mer 14 Mai", "heure": "11h00", "mode": "Chat",     "status": "EN_ATTENTE" }
+  ]
+}

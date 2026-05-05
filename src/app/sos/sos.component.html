@@ -1,0 +1,92 @@
+<div class="sos-page">
+
+  <!-- ── Hero urgence ── -->
+  <div class="sos-hero">
+    <div class="sos-hero__pulse" aria-hidden="true"></div>
+    <div class="sos-hero__icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <h1>Besoin d'aide immédiate ?</h1>
+    <p>Vous n'êtes pas seul(e). De l'aide est disponible maintenant.</p>
+    <a href="tel:71282828" class="sos-call-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      Appeler le 71 28 28 28
+    </a>
+    <p class="sos-hero__sub">Ligne nationale de crise — Tunisie · Disponible 24h/24</p>
+  </div>
+
+  <!-- ── Ressources ── -->
+  <div class="sos-container">
+
+    <div class="sos-section">
+      <h2>Ressources d'aide immédiate</h2>
+      <div class="sos-resources">
+        <div class="sos-resource" *ngFor="let r of resources">
+          <div class="sos-resource__icon" [style.background]="r.color + '18'" [style.color]="r.color">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+              <path [attr.d]="r.icon"/>
+            </svg>
+          </div>
+          <div class="sos-resource__body">
+            <strong>{{ r.titre }}</strong>
+            <p>{{ r.desc }}</p>
+          </div>
+          <a [href]="r.action" class="sos-resource__btn" [style.color]="r.color"
+             [style.background]="r.color + '15'" [style.border-color]="r.color + '30'">
+            {{ r.actionLabel }}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Techniques de crise ── -->
+    <div class="sos-section">
+      <h2>Techniques de gestion de crise</h2>
+      <div class="sos-techniques">
+        <div class="sos-technique" *ngFor="let t of techniques; let i = index"
+             [class.open]="openTechnique === i" (click)="toggleTechnique(i)">
+          <div class="sos-technique__header">
+            <div class="sos-technique__num">{{ i + 1 }}</div>
+            <strong>{{ t.titre }}</strong>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"
+                 [style.transform]="openTechnique === i ? 'rotate(180deg)' : 'rotate(0)'">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+          <div class="sos-technique__body" *ngIf="openTechnique === i">
+            <p>{{ t.description }}</p>
+            <ol>
+              <li *ngFor="let step of t.etapes">{{ step }}</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Chatbot ── -->
+    <div class="sos-chatbot-cta">
+      <div class="sos-chatbot-cta__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div>
+        <strong>Parler à Ahna maintenant</strong>
+        <p>Notre assistant IA est disponible immédiatement pour vous écouter.</p>
+      </div>
+      <a routerLink="/chatbot" class="sos-chatbot-cta__btn">
+        Ouvrir le chatbot
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    </div>
+
+  </div>
+</div>

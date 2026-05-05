@@ -1,0 +1,137 @@
+<div class="psy-page">
+
+  <!-- ── Header ── -->
+  <div class="psy-header">
+    <div class="psy-header__text">
+      <h1>Psychologues</h1>
+      <p>{{ filtered.length }} spécialistes disponibles près de vous</p>
+    </div>
+    <div class="psy-header__search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="filterList()"
+             placeholder="Rechercher par nom ou spécialité…"/>
+    </div>
+  </div>
+
+  <!-- ── Filtres ── -->
+  <div class="psy-filters">
+    <button class="psy-filter-btn" [class.active]="filterDispo === false" (click)="toggleDispo()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      Disponible maintenant
+    </button>
+    <div class="psy-filter-tags">
+      <button class="psy-tag" *ngFor="let tag of allTags"
+              [class.active]="selectedTag === tag"
+              (click)="selectTag(tag)">{{ tag }}</button>
+    </div>
+  </div>
+
+  <!-- ── Liste ── -->
+  <div class="psy-grid">
+    <article class="psy-card" *ngFor="let p of filtered" (click)="openProfile(p)">
+      <div class="psy-card__img">
+        <img [src]="p.photo" [alt]="p.nom" />
+        <span class="psy-card__badge" [class.available]="p.disponible">
+          {{ p.disponible ? 'Disponible' : 'Indisponible' }}
+        </span>
+      </div>
+      <div class="psy-card__body">
+        <div class="psy-card__top">
+          <div>
+            <h3>{{ p.nom }}</h3>
+            <p class="psy-card__spec">{{ p.specialite }}</p>
+          </div>
+          <div class="psy-card__rating">
+            <svg viewBox="0 0 24 24" fill="#f59e0b" width="13" height="13">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <strong>{{ p.note }}</strong>
+            <span>({{ p.avis }})</span>
+          </div>
+        </div>
+
+        <div class="psy-card__tags">
+          <span *ngFor="let tag of p.tags">{{ tag }}</span>
+        </div>
+
+        <div class="psy-card__meta">
+          <div class="psy-card__meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            {{ p.ville }} · {{ p.distance }}
+          </div>
+          <div class="psy-card__meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            {{ p.prochainRdv }}
+          </div>
+          <div class="psy-card__meta-item psy-card__tarif">
+            {{ p.tarif }} DT / séance
+          </div>
+        </div>
+
+        <div class="psy-card__actions">
+          <button class="psy-btn psy-btn--chat" (click)="openChat(p, $event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Chat
+          </button>
+          <button class="psy-btn psy-btn--call" (click)="openCall(p, $event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            Appel
+          </button>
+          <button class="psy-btn psy-btn--rdv" (click)="openRdv(p, $event)">
+            Prendre RDV
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <div class="psy-empty" *ngIf="filtered.length === 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <p>Aucun résultat pour « {{ searchQuery }} »</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal RDV -->
+<div class="modal-overlay" *ngIf="showRdv" (click)="showRdv = false">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-card__header">
+      <h3>Prendre rendez-vous</h3>
+      <button class="modal-close" (click)="showRdv = false">✕</button>
+    </div>
+    <div class="modal-card__body" *ngIf="selectedPsy">
+      <div class="rdv-psy-info">
+        <img [src]="selectedPsy.photo" [alt]="selectedPsy.nom" />
+        <div>
+          <strong>{{ selectedPsy.nom }}</strong>
+          <span>{{ selectedPsy.specialite }}</span>
+        </div>
+      </div>
+      <div class="rdv-slots">
+        <p>Créneaux disponibles :</p>
+        <div class="rdv-slots__grid">
+          <button class="rdv-slot" *ngFor="let slot of rdvSlots"
+                  [class.selected]="selectedSlot === slot"
+                  (click)="selectedSlot = slot">{{ slot }}</button>
+        </div>
+      </div>
+      <button class="rdv-confirm" [disabled]="!selectedSlot" (click)="confirmRdv()">
+        Confirmer le rendez-vous
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,504 @@
+/* ══════════════════════════════════════
+   LOGIN — Split screen layout
+══════════════════════════════════════ */
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.al-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 62px);
+}
+
+/* ── Left panel ── */
+.al-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.al-panel__illus {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.al-panel__illus-bg {
+  display: none;
+}
+
+.al-panel__illus-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  transition: transform 8s ease;
+}
+
+.al-panel:hover .al-panel__illus-img {
+  transform: scale(1.04);
+}
+
+.al-panel__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(3, 15, 26, 0.72) 0%,
+    rgba(10, 61, 56, 0.62) 50%,
+    rgba(35, 183, 173, 0.3) 100%
+  );
+}
+
+.al-panel__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem;
+}
+
+.al-panel__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+.al-panel__logo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #23b7ad, #1ca79d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(35, 183, 173, 0.4);
+  flex-shrink: 0;
+}
+
+.al-panel__logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.al-panel__logo-text span:first-child {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.al-panel__logo-ar {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 1px;
+}
+
+.al-panel__quote {
+  padding: 2rem;
+  border-radius: 1.3rem;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.al-panel__quote-mark {
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--accent);
+  font-family: Georgia, serif;
+  margin-bottom: 0.5rem;
+}
+
+.al-panel__quote p {
+  margin: 0 0 1.4rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  font-style: italic;
+}
+
+.al-panel__stats {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.al-panel__stat strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.al-panel__stat span {
+  display: block;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 0.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.al-panel__stat-sep {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Right panel ── */
+.al-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  background: var(--background);
+  overflow-y: auto;
+}
+
+.al-form-wrap {
+  width: 100%;
+  max-width: 400px;
+  animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Mobile logo (hidden on desktop) */
+.al-mobile-logo {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  margin-bottom: 2rem;
+}
+
+.al-mobile-logo__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #23b7ad, #1ca79d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.al-mobile-logo span {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+/* Form head */
+.al-form-head {
+  margin-bottom: 2rem;
+}
+
+.al-form-head h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-color);
+}
+
+.al-form-head__wave {
+  display: inline-block;
+  animation: wave 1.8s ease-in-out infinite;
+  transform-origin: 70% 70%;
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  20%       { transform: rotate(-10deg); }
+  40%       { transform: rotate(12deg); }
+  60%       { transform: rotate(-8deg); }
+  80%       { transform: rotate(8deg); }
+}
+
+.al-form-head p {
+  margin: 0;
+  color: var(--muted-text);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* Form fields */
+.al-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.al-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.al-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.al-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.al-input-wrap {
+  position: relative;
+}
+
+.al-input-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-text);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.al-input-wrap:focus-within .al-input-icon {
+  color: var(--accent);
+}
+
+.al-input {
+  width: 100%;
+  padding: 0.82rem 0.9rem 0.82rem 2.8rem;
+  border-radius: 0.9rem;
+  border: 1.5px solid var(--surface-border);
+  background: var(--input-background);
+  color: var(--text-color);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.al-input--has-toggle {
+  padding-right: 2.8rem;
+}
+
+.al-input::placeholder {
+  color: var(--muted-text);
+  opacity: 0.6;
+}
+
+.al-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px rgba(35, 183, 173, 0.13);
+  background: var(--surface);
+}
+
+.al-input-toggle {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted-text);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s ease;
+}
+
+.al-input-toggle:hover {
+  color: var(--accent);
+}
+
+/* Custom checkbox */
+.al-remember {
+  margin-top: -0.2rem;
+}
+
+.al-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  font-size: 0.83rem;
+  color: var(--muted-text);
+  user-select: none;
+}
+
+.al-checkbox input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.al-checkbox__box {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--surface-border);
+  background: var(--input-background);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.al-checkbox input:checked + .al-checkbox__box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.al-checkbox input:checked + .al-checkbox__box::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+/* Submit button */
+.al-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: none;
+  border-radius: 0.95rem;
+  background: linear-gradient(120deg, #23b7ad, #1ca79d);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(35, 183, 173, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  margin-top: 0.3rem;
+}
+
+.al-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px rgba(35, 183, 173, 0.42);
+  filter: brightness(1.06);
+}
+
+.al-submit:active {
+  transform: translateY(0);
+}
+
+/* Divider */
+.al-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted-text);
+  font-size: 0.78rem;
+}
+
+.al-divider::before,
+.al-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--surface-border);
+}
+
+/* Social */
+.al-social-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.82rem 1rem;
+  border-radius: 0.9rem;
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--text-color);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.al-social-btn:hover {
+  border-color: rgba(35, 183, 173, 0.35);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+  transform: translateY(-1px);
+}
+
+/* Links */
+.al-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.83rem;
+  transition: opacity 0.2s ease;
+}
+
+.al-link:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+.al-link--sm {
+  font-size: 0.8rem;
+}
+
+.al-link--bold {
+  font-weight: 700;
+}
+
+.al-switch {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted-text);
+}
+
+.al-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted-text);
+  text-decoration: none;
+  transition: color 0.2s ease;
+  width: 100%;
+  justify-content: center;
+}
+
+.al-back:hover {
+  color: var(--text-color);
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .al-page {
+    grid-template-columns: 1fr;
+  }
+
+  .al-panel {
+    display: none;
+  }
+
+  .al-mobile-logo {
+    display: flex;
+  }
+
+  .al-form-panel {
+    padding: 2rem 1.25rem;
+    min-height: calc(100vh - 62px);
+  }
+}

@@ -1,0 +1,289 @@
+.sos-page {
+  min-height: calc(100vh - 62px);
+  animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+/* ── Hero ── */
+.sos-hero {
+  position: relative;
+  text-align: center;
+  padding: 4rem 1.5rem 3rem;
+  background: linear-gradient(160deg, #1a0505 0%, #450a0a 50%, #7f1d1d 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.sos-hero__pulse {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(239,68,68,0.2) 0%, transparent 65%);
+  animation: sosPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sosPulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.05); }
+}
+
+.sos-hero__icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(239,68,68,0.25);
+  border: 2px solid rgba(239,68,68,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+  color: #fca5a5;
+  animation: sosPulse 2s ease-in-out infinite;
+}
+
+.sos-hero h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.sos-hero > p {
+  margin: 0 0 2rem;
+  color: rgba(255,255,255,0.8);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.sos-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 2.5rem;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 32px rgba(239,68,68,0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: sosPulse 2s ease-in-out infinite;
+}
+
+.sos-call-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 16px 40px rgba(239,68,68,0.6);
+}
+
+.sos-hero__sub {
+  margin: 1rem 0 0;
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.55);
+}
+
+/* ── Container ── */
+.sos-container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.sos-section h2 {
+  margin: 0 0 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+/* ── Resources ── */
+.sos-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sos-resource {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 2px 12px rgba(15,23,42,0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sos-resource:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15,23,42,0.09);
+}
+
+.sos-resource__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sos-resource__body { flex: 1; }
+.sos-resource__body strong { display: block; font-size: 0.92rem; font-weight: 700; margin-bottom: 0.2rem; }
+.sos-resource__body p { margin: 0; font-size: 0.8rem; color: var(--muted-text); line-height: 1.5; }
+
+.sos-resource__btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid;
+  white-space: nowrap;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sos-resource__btn:hover { transform: translateY(-1px); }
+
+/* ── Techniques ── */
+.sos-techniques {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sos-technique {
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.sos-technique.open { border-color: rgba(35,183,173,0.4); }
+
+.sos-technique__header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.2rem;
+  user-select: none;
+}
+
+.sos-technique__header svg {
+  margin-left: auto;
+  color: var(--muted-text);
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.sos-technique__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(35,183,173,0.12);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sos-technique__header strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.sos-technique__body {
+  padding: 0 1.2rem 1.2rem;
+  animation: fadeUp 0.25s ease both;
+}
+
+.sos-technique__body p {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+  color: var(--muted-text);
+  line-height: 1.6;
+}
+
+.sos-technique__body ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sos-technique__body li {
+  font-size: 0.85rem;
+  color: var(--text-color);
+  line-height: 1.5;
+}
+
+/* ── Chatbot CTA ── */
+.sos-chatbot-cta {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.4rem;
+  border-radius: 1.2rem;
+  background: linear-gradient(135deg, rgba(35,183,173,0.08), rgba(35,183,173,0.04));
+  border: 1.5px solid rgba(35,183,173,0.25);
+  flex-wrap: wrap;
+}
+
+.sos-chatbot-cta__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #23b7ad, #1ca79d);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(35,183,173,0.3);
+}
+
+.sos-chatbot-cta > div { flex: 1; min-width: 180px; }
+.sos-chatbot-cta strong { display: block; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.25rem; }
+.sos-chatbot-cta p { margin: 0; font-size: 0.82rem; color: var(--muted-text); }
+
+.sos-chatbot-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #23b7ad, #1ca79d);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(35,183,173,0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.sos-chatbot-cta__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(35,183,173,0.4);
+}
+
+@media (max-width: 640px) {
+  .sos-resource { flex-wrap: wrap; }
+  .sos-resource__btn { width: 100%; justify-content: center; }
+  .sos-chatbot-cta { flex-direction: column; text-align: center; }
+  .sos-chatbot-cta__btn { width: 100%; justify-content: center; }
+}

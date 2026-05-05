@@ -1,0 +1,83 @@
+<div class="coaches-page">
+
+  <div class="coaches-header">
+    <div>
+      <h1>Coaches de vie</h1>
+      <p>Des experts pour vous accompagner dans votre développement personnel</p>
+    </div>
+  </div>
+
+  <div class="coaches-grid">
+    <article class="coach-card" *ngFor="let c of coaches">
+      <div class="coach-card__img">
+        <img [src]="c.photo" [alt]="c.nom" />
+        <span class="coach-card__badge" [class.available]="c.disponible">
+          {{ c.disponible ? 'Disponible' : 'Indisponible' }}
+        </span>
+      </div>
+
+      <div class="coach-card__body">
+        <div class="coach-card__top">
+          <div>
+            <h3>{{ c.nom }}</h3>
+            <p>{{ c.specialite }}</p>
+          </div>
+          <div class="coach-card__rating">
+            <svg viewBox="0 0 24 24" fill="#f59e0b" width="13" height="13">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <strong>{{ c.note }}</strong>
+            <span>({{ c.avis }})</span>
+          </div>
+        </div>
+
+        <p class="coach-card__bio">{{ c.bio }}</p>
+
+        <div class="coach-card__domaines">
+          <span *ngFor="let d of c.domaines">{{ d }}</span>
+        </div>
+
+        <div class="coach-card__stats">
+          <div class="coach-card__stat">
+            <strong>{{ c.seances }}</strong>
+            <span>séances</span>
+          </div>
+          <div class="coach-card__stat">
+            <strong>{{ c.experience }}</strong>
+            <span>expérience</span>
+          </div>
+          <div class="coach-card__stat">
+            <strong>{{ c.tarif }} DT</strong>
+            <span>/ séance</span>
+          </div>
+        </div>
+
+        <div class="coach-card__next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Prochain créneau : {{ c.prochainRdv }}
+        </div>
+
+        <div class="coach-card__actions">
+          <button class="coach-btn coach-btn--chat" (click)="openChat(c)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Chat
+          </button>
+          <button class="coach-btn coach-btn--video" (click)="openVideo(c)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+            Vidéo
+          </button>
+          <button class="coach-btn coach-btn--rdv" (click)="openRdv(c)">
+            Réserver une séance
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+</div>

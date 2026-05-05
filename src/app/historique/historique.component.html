@@ -1,0 +1,113 @@
+<div class="hist-page">
+
+  <div class="hist-header">
+    <div>
+      <h1>Historique des sessions</h1>
+      <p>{{ sessions.length }} sessions enregistrées</p>
+    </div>
+    <div class="hist-header__filters">
+      <button class="hist-filter" [class.active]="filterScore === ''"
+              (click)="setFilter('')">Toutes</button>
+      <button class="hist-filter hist-filter--low"    [class.active]="filterScore === 'LOW'"
+              (click)="setFilter('LOW')">LOW</button>
+      <button class="hist-filter hist-filter--medium" [class.active]="filterScore === 'MEDIUM'"
+              (click)="setFilter('MEDIUM')">MEDIUM</button>
+      <button class="hist-filter hist-filter--high"   [class.active]="filterScore === 'HIGH'"
+              (click)="setFilter('HIGH')">HIGH</button>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="hist-timeline">
+    <div class="hist-item" *ngFor="let s of filtered" (click)="openDetail(s)">
+      <div class="hist-item__dot" [ngClass]="'dot-' + s.score_risque.toLowerCase()"></div>
+      <div class="hist-item__card">
+        <div class="hist-item__top">
+          <div class="hist-item__meta">
+            <span class="hist-item__date">{{ formatDate(s.date) }}</span>
+            <span class="hist-item__badge" [ngClass]="'badge-' + s.score_risque.toLowerCase()">
+              {{ s.score_risque }}
+            </span>
+            <span class="hist-item__etat">{{ s.etat_detecte }}</span>
+          </div>
+          <div class="hist-item__stats">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              {{ s.nbMessages }} messages
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              {{ s.duree }}
+            </span>
+          </div>
+        </div>
+        <p class="hist-item__resume">{{ s.resume }}</p>
+        <div class="hist-item__orientation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+          Orientation : <strong>{{ getOrientationLabel(s.orientation) }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="hist-empty" *ngIf="filtered.length === 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+        <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+      </svg>
+      <p>Aucune session pour ce filtre</p>
+    </div>
+  </div>
+
+  <!-- Modal détail -->
+  <div class="hist-modal" *ngIf="selected" (click)="selected = null">
+    <div class="hist-modal__card" (click)="$event.stopPropagation()">
+      <div class="hist-modal__header">
+        <div>
+          <h3>Détail de la session</h3>
+          <span>{{ formatDate(selected.date) }}</span>
+        </div>
+        <button (click)="selected = null">✕</button>
+      </div>
+      <div class="hist-modal__body">
+        <div class="hist-modal__row">
+          <span>Score de risque</span>
+          <span class="hist-item__badge" [ngClass]="'badge-' + selected.score_risque.toLowerCase()">
+            {{ selected.score_risque }}
+          </span>
+        </div>
+        <div class="hist-modal__row">
+          <span>État détecté</span>
+          <strong>{{ selected.etat_detecte }}</strong>
+        </div>
+        <div class="hist-modal__row">
+          <span>Orientation</span>
+          <strong>{{ getOrientationLabel(selected.orientation) }}</strong>
+        </div>
+        <div class="hist-modal__row">
+          <span>Messages échangés</span>
+          <strong>{{ selected.nbMessages }}</strong>
+        </div>
+        <div class="hist-modal__row">
+          <span>Durée</span>
+          <strong>{{ selected.duree }}</strong>
+        </div>
+        <div class="hist-modal__resume">
+          <p class="hist-modal__resume-label">Résumé IA</p>
+          <p>{{ selected.resume }}</p>
+        </div>
+        <a routerLink="/chatbot" class="hist-modal__btn" (click)="selected = null">
+          Nouvelle session
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>

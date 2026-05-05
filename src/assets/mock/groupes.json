@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "titre": "Gérer l'anxiété au quotidien",
+    "theme": "Anxiété",
+    "couleur": "#23b7ad",
+    "membres": 18,
+    "maxMembres": 25,
+    "animateur": "Dr. Leila Hamdi",
+    "prochainSession": "Lundi 19h00",
+    "description": "Un espace bienveillant pour partager vos expériences et apprendre des techniques de gestion de l'anxiété.",
+    "actif": true,
+    "tags": ["Anxiété", "Mindfulness", "TCC"]
+  },
+  {
+    "id": 2,
+    "titre": "Surmonter la dépression ensemble",
+    "theme": "Dépression",
+    "couleur": "#6366f1",
+    "membres": 12,
+    "maxMembres": 20,
+    "animateur": "Dr. Karim Mansouri",
+    "prochainSession": "Mercredi 18h30",
+    "description": "Groupe de soutien pour les personnes traversant une période dépressive, animé par un professionnel.",
+    "actif": true,
+    "tags": ["Dépression", "Soutien", "Espoir"]
+  },
+  {
+    "id": 3,
+    "titre": "Burn-out & Retour au travail",
+    "theme": "Burn-out",
+    "couleur": "#f59e0b",
+    "membres": 9,
+    "maxMembres": 15,
+    "animateur": "Coach Mohamed Tounsi",
+    "prochainSession": "Jeudi 20h00",
+    "description": "Pour ceux qui ont vécu ou vivent un burn-out professionnel. Partage, écoute et reconstruction.",
+    "actif": true,
+    "tags": ["Burn-out", "Travail", "Récupération"]
+  },
+  {
+    "id": 4,
+    "titre": "Briser l'isolement social",
+    "theme": "Isolement",
+    "couleur": "#ec4899",
+    "membres": 7,
+    "maxMembres": 20,
+    "animateur": "Dr. Nadia Khelifi",
+    "prochainSession": "Vendredi 17h00",
+    "description": "Un groupe chaleureux pour recréer du lien social et sortir de l'isolement progressivement.",
+    "actif": true,
+    "tags": ["Isolement", "Lien social", "Confiance"]
+  }
+]

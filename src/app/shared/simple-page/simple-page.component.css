@@ -1,0 +1,47 @@
+.simple-page {
+  min-height: calc(100vh - 64px);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.simple-page__card {
+  max-width: 680px;
+  width: 100%;
+  border: 1px solid var(--surface-border);
+  border-radius: 1.1rem;
+  background: linear-gradient(175deg, var(--surface) 0%, #f9fefc 100%);
+  box-shadow: 0 16px 32px rgba(3, 43, 54, 0.12);
+  padding: 1.4rem;
+}
+
+.simple-page__kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.simple-page h1 {
+  margin: 0.55rem 0 0;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--text-color);
+}
+
+.simple-page p {
+  margin: 0.75rem 0 0;
+  color: var(--muted-text);
+  line-height: 1.65;
+}
+
+.simple-page__link {
+  margin-top: 1.1rem;
+  display: inline-flex;
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.95rem;
+  text-decoration: none;
+  background: var(--accent-soft);
+  color: #0f4f49;
+  font-weight: 600;
+}

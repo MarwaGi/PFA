@@ -1,1 +1,171 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import './styles/_auth.css';
+
+:root {
+	--font-size: 16px;
+	--font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+	--background: #ffffff;
+	--foreground: #1f2937;
+	--card: #ffffff;
+	--card-foreground: #1f2937;
+	--muted: #eef2f7;
+	--muted-foreground: #6b7280;
+	--secondary: #f7fafb;
+	--secondary-foreground: #030213;
+	--accent: #23b7ad;
+	--accent-foreground: #ffffff;
+	--destructive: #d4183d;
+	--destructive-foreground: #ffffff;
+	--border: rgba(148, 163, 184, 0.22);
+	--input: transparent;
+	--input-background: #f8fbfd;
+	--switch-background: #cbced4;
+	--ring: rgba(35, 183, 173, 0.18);
+	--radius: 0.625rem;
+	--surface: var(--card);
+	--surface-border: var(--border);
+	--text-color: var(--foreground);
+	--muted-text: var(--muted-foreground);
+	--accent-soft: #e1f8f6;
+	--primary: #23b7ad;
+	--primary-foreground: #ffffff;
+	--shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+	--shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+	--shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.1), 0 4px 12px rgba(15, 23, 42, 0.06);
+	--shadow-accent: 0 12px 28px rgba(35, 183, 173, 0.26);
+	--transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark,
+:root.dark {
+	--background: #030213;
+	--foreground: #f8f8fb;
+	--card: #101320;
+	--card-foreground: #f8f8fb;
+	--muted: #272b38;
+	--muted-foreground: #b7b9c8;
+	--secondary: #1a1d2a;
+	--secondary-foreground: #f8f8fb;
+	--accent: #23b7ad;
+	--accent-foreground: #030213;
+	--destructive: #ff5d78;
+	--destructive-foreground: #ffffff;
+	--border: rgba(255, 255, 255, 0.1);
+	--input-background: #131722;
+	--ring: rgba(255, 255, 255, 0.18);
+	--surface: var(--card);
+	--surface-border: var(--border);
+	--text-color: var(--foreground);
+	--muted-text: var(--muted-foreground);
+	--accent-soft: #173747;
+	--primary: #23b7ad;
+	--primary-foreground: #030213;
+	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+	--shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+	--shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	min-height: 100%;
+}
+
+body {
+	font-family: var(--font-family);
+	color: var(--text-color);
+	background:
+		radial-gradient(circle at 10% 0%, rgba(35, 183, 173, 0.08), transparent 32%),
+		linear-gradient(180deg, #f9fcfb 0%, var(--background) 24%, var(--background) 100%);
+	background-attachment: fixed;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+:root.dark body {
+	background:
+		radial-gradient(circle at 10% 0%, rgba(35, 183, 173, 0.06), transparent 32%),
+		linear-gradient(180deg, #0a1628 0%, var(--background) 24%, var(--background) 100%);
+}
+
+a,
+button,
+input {
+	font: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin-top: 0;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+	font-size: 14px;
+}
+
+html {
+	font-size: var(--font-size);
+	font-family: var(--font-family);
+}
+
+/* ── Scroll bar ── */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+::-webkit-scrollbar-thumb {
+	background: rgba(35, 183, 173, 0.3);
+	border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: rgba(35, 183, 173, 0.55);
+}
+
+/* ── Focus visible ── */
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+/* ── Fade-in animation ── */
+@keyframes fadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(18px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes fadeIn {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+.animate-fade-up {
+	animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay-1 { animation-delay: 0.08s; }
+.animate-fade-up-delay-2 { animation-delay: 0.16s; }
+.animate-fade-up-delay-3 { animation-delay: 0.24s; }
+.animate-fade-up-delay-4 { animation-delay: 0.32s; }

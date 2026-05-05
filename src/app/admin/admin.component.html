@@ -1,0 +1,199 @@
+<div class="admin-page">
+
+  <!-- ── Header ── -->
+  <div class="admin-header">
+    <div>
+      <h1>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard Admin
+      </h1>
+      <p>Vue globale de la plateforme Ahna Maak</p>
+    </div>
+    <div class="admin-header__badge">
+      <span class="admin-header__dot"></span>
+      Plateforme active
+    </div>
+  </div>
+
+  <!-- ── KPI Cards ── -->
+  <div class="admin-kpis" *ngIf="data">
+    <div class="admin-kpi admin-kpi--teal">
+      <div class="admin-kpi__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div>
+        <strong>{{ data.stats.totalUsers | number }}</strong>
+        <span>Utilisateurs inscrits</span>
+      </div>
+    </div>
+    <div class="admin-kpi admin-kpi--purple">
+      <div class="admin-kpi__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div>
+        <strong>{{ data.stats.totalSessions | number }}</strong>
+        <span>Sessions chatbot</span>
+      </div>
+    </div>
+    <div class="admin-kpi admin-kpi--orange">
+      <div class="admin-kpi__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <strong>{{ data.stats.totalSpecialistes }}</strong>
+        <span>Spécialistes actifs</span>
+      </div>
+    </div>
+    <div class="admin-kpi admin-kpi--red">
+      <div class="admin-kpi__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <strong>{{ data.stats.sosAlertes }}</strong>
+        <span>Alertes SOS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-grid" *ngIf="data">
+
+    <!-- ── Distribution scores ── -->
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>Distribution des scores de risque</h3>
+      </div>
+      <div class="admin-chart-bars">
+        <div class="admin-chart-bar-item" *ngFor="let s of data.scoreDistribution">
+          <div class="admin-chart-bar-item__label">
+            <span class="admin-chart-bar-item__dot" [style.background]="s.color"></span>
+            {{ s.label }}
+          </div>
+          <div class="admin-chart-bar-item__bar-wrap">
+            <div class="admin-chart-bar-item__bar"
+                 [style.width.%]="getPercent(s.count, getTotalScores())"
+                 [style.background]="s.color">
+            </div>
+          </div>
+          <span class="admin-chart-bar-item__count">{{ s.count | number }}</span>
+          <span class="admin-chart-bar-item__pct">{{ getPercent(s.count, getTotalScores()) | number:'1.0-0' }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Orientations ── -->
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>Répartition des orientations IA</h3>
+      </div>
+      <div class="admin-chart-bars">
+        <div class="admin-chart-bar-item" *ngFor="let o of data.orientationStats">
+          <div class="admin-chart-bar-item__label">
+            <span class="admin-chart-bar-item__dot" [style.background]="o.color"></span>
+            {{ o.label }}
+          </div>
+          <div class="admin-chart-bar-item__bar-wrap">
+            <div class="admin-chart-bar-item__bar"
+                 [style.width.%]="getPercent(o.count, getTotalOrientations())"
+                 [style.background]="o.color">
+            </div>
+          </div>
+          <span class="admin-chart-bar-item__count">{{ o.count | number }}</span>
+          <span class="admin-chart-bar-item__pct">{{ getPercent(o.count, getTotalOrientations()) | number:'1.0-0' }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Spécialistes en attente ── -->
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>Spécialistes en attente de validation</h3>
+        <span class="admin-badge admin-badge--orange">{{ data.specialistesEnAttente.length }} en attente</span>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Type</th>
+              <th>Ville</th>
+              <th>Diplôme</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of data.specialistesEnAttente">
+              <td><strong>{{ s.nom }}</strong></td>
+              <td>
+                <span class="admin-type-badge" [ngClass]="'type-' + s.type.toLowerCase()">{{ s.type }}</span>
+              </td>
+              <td>{{ s.ville }}</td>
+              <td class="admin-table__diplome">{{ s.diplome }}</td>
+              <td>
+                <div class="admin-table__actions">
+                  <button class="admin-btn admin-btn--validate" (click)="valider(s)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Valider
+                  </button>
+                  <button class="admin-btn admin-btn--reject" (click)="rejeter(s)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
+                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                    Rejeter
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Utilisateurs récents ── -->
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>Utilisateurs récents</h3>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Inscription</th>
+              <th>Score</th>
+              <th>Sessions</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of data.recentUsers">
+              <td><strong>{{ u.nom }}</strong></td>
+              <td class="admin-table__date">{{ u.date }}</td>
+              <td>
+                <span class="admin-score-badge" [ngClass]="'score-' + u.score.toLowerCase()">{{ u.score }}</span>
+              </td>
+              <td>{{ u.sessions }}</td>
+              <td>
+                <button class="admin-btn admin-btn--view">Voir profil</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

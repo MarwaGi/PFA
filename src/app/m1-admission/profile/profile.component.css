@@ -1,0 +1,288 @@
+.profile-page {
+  min-height: calc(100vh - 62px);
+  background: var(--background);
+  padding: 2.5rem 1rem 4rem;
+}
+
+.profile-container {
+  max-width: 860px;
+  margin: 0 auto;
+  animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Hero ── */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: linear-gradient(135deg, #23b7ad, #1ca79d);
+  border-radius: 1.4rem;
+  padding: 2rem;
+  color: #fff;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 12px 32px rgba(35, 183, 173, 0.3);
+}
+
+.profile-hero__avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 3px solid rgba(255,255,255,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.profile-hero__info {
+  flex: 1;
+}
+
+.profile-hero__info h1 {
+  margin: 0 0 0.3rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.profile-hero__info p {
+  margin: 0 0 0.6rem;
+  color: rgba(255,255,255,0.82);
+  font-size: 0.9rem;
+}
+
+.profile-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.2);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.btn-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  border: 1.5px solid rgba(255,255,255,0.35);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-edit:hover {
+  background: rgba(255,255,255,0.28);
+}
+
+/* ── Grid ── */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.profile-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 1.2rem;
+  padding: 1.3rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.profile-card--full {
+  grid-column: 1 / -1;
+}
+
+.profile-card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.profile-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.profile-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.profile-row__label {
+  font-size: 0.82rem;
+  color: var(--muted-text);
+  flex-shrink: 0;
+}
+
+.profile-row__value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-color);
+  text-align: right;
+}
+
+.profile-row__value--text {
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.profile-card__text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted-text);
+  line-height: 1.65;
+}
+
+/* ── Quick access ── */
+.profile-quick h3 {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.profile-quick__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.profile-quick__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.2rem 0.5rem;
+  border-radius: 1.1rem;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.profile-quick__card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+
+.profile-quick__card--teal  { background: rgba(35,183,173,0.1);  color: #0d928b; border-color: rgba(35,183,173,0.2); }
+.profile-quick__card--purple{ background: rgba(99,102,241,0.1);  color: #6366f1; border-color: rgba(99,102,241,0.2); }
+.profile-quick__card--orange{ background: rgba(245,158,11,0.1);  color: #d97706; border-color: rgba(245,158,11,0.2); }
+.profile-quick__card--pink  { background: rgba(236,72,153,0.1);  color: #db2777; border-color: rgba(236,72,153,0.2); }
+
+/* ── Danger ── */
+.profile-danger {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(212, 24, 61, 0.08);
+  border: 1.5px solid rgba(212, 24, 61, 0.2);
+  color: var(--destructive);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-danger:hover {
+  background: rgba(212, 24, 61, 0.15);
+}
+
+/* ── Empty state ── */
+.profile-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 1.4rem;
+}
+
+.profile-empty__icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(35,183,173,0.1);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+}
+
+.profile-empty h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.profile-empty p {
+  margin: 0 0 1.5rem;
+  color: var(--muted-text);
+  font-size: 0.92rem;
+}
+
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #23b7ad, #1ca79d);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(35,183,173,0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(35,183,173,0.4);
+}
+
+@media (max-width: 640px) {
+  .profile-hero { flex-wrap: wrap; }
+  .profile-grid { grid-template-columns: 1fr; }
+  .profile-quick__grid { grid-template-columns: repeat(2, 1fr); }
+  .profile-card--full { grid-column: 1; }
+}

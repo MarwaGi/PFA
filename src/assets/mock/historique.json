@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "date": "2026-05-01T09:15:00",
+    "resume": "Discussion sur le stress professionnel et les techniques de gestion.",
+    "score_risque": "LOW",
+    "etat_detecte": "stress",
+    "orientation": "conseils",
+    "nbMessages": 12,
+    "duree": "18 min"
+  },
+  {
+    "id": 2,
+    "date": "2026-04-29T14:30:00",
+    "resume": "Anxiété liée aux relations sociales. Recommandation d'un psychologue.",
+    "score_risque": "MEDIUM",
+    "etat_detecte": "anxiete",
+    "orientation": "psychologue",
+    "nbMessages": 20,
+    "duree": "31 min"
+  },
+  {
+    "id": 3,
+    "date": "2026-04-27T10:00:00",
+    "resume": "Fatigue émotionnelle et burn-out léger. Plan bien-être proposé.",
+    "score_risque": "MEDIUM",
+    "etat_detecte": "burn-out",
+    "orientation": "coach",
+    "nbMessages": 15,
+    "duree": "22 min"
+  },
+  {
+    "id": 4,
+    "date": "2026-04-25T16:45:00",
+    "resume": "Première session. Présentation et évaluation initiale.",
+    "score_risque": "LOW",
+    "etat_detecte": "neutre",
+    "orientation": "conseils",
+    "nbMessages": 8,
+    "duree": "12 min"
+  }
+]
