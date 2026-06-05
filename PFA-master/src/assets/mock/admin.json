@@ -1,0 +1,32 @@
+{
+  "stats": {
+    "totalUsers": 1247,
+    "totalSessions": 4832,
+    "totalSpecialistes": 38,
+    "sosAlertes": 3
+  },
+  "scoreDistribution": [
+    { "label": "LOW",      "count": 2890, "color": "#22c55e" },
+    { "label": "MEDIUM",   "count": 1420, "color": "#f59e0b" },
+    { "label": "HIGH",     "count": 480,  "color": "#ef4444" },
+    { "label": "CRITICAL", "count": 42,   "color": "#dc2626" }
+  ],
+  "orientationStats": [
+    { "label": "Conseils",     "count": 1850, "color": "#23b7ad" },
+    { "label": "Psychologue",  "count": 1200, "color": "#6366f1" },
+    { "label": "Coach",        "count": 980,  "color": "#f59e0b" },
+    { "label": "Groupe",       "count": 560,  "color": "#ec4899" },
+    { "label": "SOS",          "count": 42,   "color": "#ef4444" }
+  ],
+  "specialistesEnAttente": [
+    { "id": 10, "nom": "Dr. Amira Saidi",   "type": "Psychologue", "ville": "Tunis",  "date": "2026-05-01", "diplome": "PhD Psychologie Clinique" },
+    { "id": 11, "nom": "Coach Rami Fares",  "type": "Coach",       "ville": "Sfax",   "date": "2026-04-30", "diplome": "Certification ICF" },
+    { "id": 12, "nom": "Dr. Sonia Mrad",    "type": "Psychologue", "ville": "Sousse", "date": "2026-04-29", "diplome": "Master Psychologie" }
+  ],
+  "recentUsers": [
+    { "id": 1, "nom": "Yasmine B.", "date": "2026-05-02", "score": "MEDIUM", "sessions": 8  },
+    { "id": 2, "nom": "Anis M.",    "date": "2026-05-01", "score": "LOW",    "sessions": 3  },
+    { "id": 3, "nom": "Meryem T.",  "date": "2026-05-01", "score": "HIGH",   "sessions": 12 },
+    { "id": 4, "nom": "Karim L.",   "date": "2026-04-30", "score": "LOW",    "sessions": 1  }
+  ]
+}

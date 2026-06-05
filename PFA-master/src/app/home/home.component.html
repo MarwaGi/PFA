@@ -1,0 +1,348 @@
+<main class="bh-home">
+
+  <!-- ══════════════════════════════════════
+       HERO — Photo plein écran + texte
+  ══════════════════════════════════════ -->
+  <section class="bh-hero">
+    <div class="bh-hero__bg" aria-hidden="true">
+      <!-- Photo ambiance bien-être / nature apaisante -->
+      <img
+        src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=85"
+        alt=""
+        class="bh-hero__bg-img"
+      />
+      <div class="bh-hero__bg-overlay"></div>
+    </div>
+
+    <div class="bh-container bh-hero__inner">
+      <!-- Texte gauche -->
+      <div class="bh-hero__copy">
+        <p class="bh-kicker">احنا معاك — Ahna Maak</p>
+        <h1>Vous méritez<br />d'être heureux.</h1>
+        <p class="bh-hero__sub">
+          Le service de thérapie en ligne le plus humain. Des thérapeutes agréés,
+          disponibles quand vous en avez besoin — par message, audio ou vidéo.
+        </p>
+        <div class="bh-hero__actions">
+          <a routerLink="/get-started" class="bh-btn bh-btn--primary bh-btn--lg">
+            Commencer maintenant
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+          <a routerLink="/about" class="bh-btn bh-btn--outline-white">En savoir plus</a>
+        </div>
+        <!-- Trust bar -->
+        <div class="bh-hero__trust">
+          <div class="bh-hero__trust-item">
+            <strong>470 M+</strong>
+            <span>messages échangés</span>
+          </div>
+          <div class="bh-hero__trust-sep"></div>
+          <div class="bh-hero__trust-item">
+            <strong>35 000+</strong>
+            <span>thérapeutes agréés</span>
+          </div>
+          <div class="bh-hero__trust-sep"></div>
+          <div class="bh-hero__trust-item">
+            <strong>4.9 ★</strong>
+            <span>note moyenne</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo card droite -->
+      <div class="bh-hero__illus">
+        <div class="bh-hero__photo-stack">
+          <div class="bh-hero__photo-main">
+            <img
+              src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80"
+              alt="Sérénité et bien-être"
+            />
+          </div>
+          <div class="bh-hero__photo-secondary">
+            <img
+              src="https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=400&q=80"
+              alt="Méditation et calme"
+            />
+          </div>
+          <div class="bh-hero__illus-badge bh-hero__illus-badge--verified">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Thérapeute vérifié</span>
+          </div>
+          <div class="bh-hero__illus-badge bh-hero__illus-badge--online">
+            <span class="bh-hero__illus-dot"></span>
+            <span>En ligne maintenant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       TYPES DE THÉRAPIE — Photos
+  ══════════════════════════════════════ -->
+  <section class="bh-types-section">
+    <div class="bh-container">
+      <p class="bh-section-label">Choisissez votre parcours</p>
+      <div class="bh-types-grid">
+        <a routerLink="/get-started" class="bh-type-pill" *ngFor="let item of therapyTypes">
+          <div class="bh-type-pill__img">
+            <img [src]="item.photo" [alt]="item.title" />
+            <div class="bh-type-pill__img-overlay" [style.background]="item.overlay"></div>
+          </div>
+          <div class="bh-type-pill__text">
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.subtitle }}</span>
+          </div>
+          <div class="bh-type-pill__arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       HOW IT WORKS — Layout illustré
+  ══════════════════════════════════════ -->
+  <section class="bh-how bh-container">
+    <div class="bh-how__head">
+      <p class="bh-section-label">Simple et rapide</p>
+      <h2>Comment ça marche</h2>
+    </div>
+
+    <div class="bh-how__steps">
+      <div class="bh-how__step" *ngFor="let step of howSteps; let i = index">
+        <div class="bh-how__step-visual">
+          <div class="bh-how__step-num">{{ i + 1 }}</div>
+          <div class="bh-how__step-icon" [ngSwitch]="step.icon">
+            <svg *ngSwitchCase="'quiz'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="28" height="28">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <svg *ngSwitchCase="'match'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="28" height="28">
+              <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              <path d="M21 21v-2a4 4 0 0 0-3-3.85"/>
+            </svg>
+            <svg *ngSwitchDefault viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="28" height="28">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="bh-how__step-body">
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.description }}</p>
+        </div>
+        <div class="bh-how__step-connector" *ngIf="i < howSteps.length - 1" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SPLIT SECTION — Photo + avantages
+  ══════════════════════════════════════ -->
+  <section class="bh-split">
+    <div class="bh-container bh-split__inner">
+
+      <div class="bh-split__illus">
+        <img
+          src="https://images.unsplash.com/photo-1516302752625-fcc3c50ae61f?auto=format&fit=crop&w=900&q=80"
+          alt="Espace de sérénité et de bien-être"
+          class="bh-split__illus-img"
+        />
+        <div class="bh-split__photo-card">
+          <div class="bh-split__photo-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div>
+            <strong>100% confidentiel</strong>
+            <span>Chiffrement de bout en bout</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bh-split__copy">
+        <p class="bh-section-label">Pourquoi Ahna Maak</p>
+        <h2>Des professionnels en qui vous pouvez avoir confiance</h2>
+        <p class="bh-split__lead">
+          Chaque thérapeute est vérifié, accrédité et expérimenté. Vous bénéficiez
+          du même niveau de professionnalisme qu'en cabinet, avec la flexibilité du numérique.
+        </p>
+        <ul class="bh-split__list">
+          <li *ngFor="let item of splitFeatures">
+            <div class="bh-split__list-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div>
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.desc }}</span>
+            </div>
+          </li>
+        </ul>
+        <a routerLink="/get-started" class="bh-btn bh-btn--primary">
+          Trouver mon thérapeute
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       TABLEAU COMPARATIF
+  ══════════════════════════════════════ -->
+  <section class="bh-compare bh-container">
+    <div class="bh-compare__head">
+      <p class="bh-section-label">Comparaison</p>
+      <h2>Ahna Maak vs. thérapie traditionnelle</h2>
+    </div>
+
+    <div class="bh-compare__table-wrap">
+      <table class="bh-compare__table" role="table">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col" class="bh-compare__col--us">
+              <div class="bh-compare__col-head">
+                <div class="bh-compare__col-logo">
+                  <svg viewBox="0 0 24 24" fill="white" width="16" height="16">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </div>
+                Ahna Maak
+              </div>
+            </th>
+            <th scope="col" class="bh-compare__col--other">Cabinet traditionnel</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of compareRows; let even = even" [class.bh-compare__row--alt]="even">
+            <td class="bh-compare__feature">
+              <strong>{{ row.feature }}</strong>
+              <span>{{ row.desc }}</span>
+            </td>
+            <td class="bh-compare__col--us bh-compare__val">
+              <span class="bh-compare__check bh-compare__check--yes" *ngIf="row.us === true" aria-label="Oui">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="bh-compare__check bh-compare__check--no" *ngIf="row.us === false" aria-label="Non">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </span>
+              <span *ngIf="row.us !== true && row.us !== false" class="bh-compare__text">{{ row.us }}</span>
+            </td>
+            <td class="bh-compare__col--other bh-compare__val">
+              <span class="bh-compare__check bh-compare__check--yes" *ngIf="row.other === true" aria-label="Oui">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="bh-compare__check bh-compare__check--no" *ngIf="row.other === false" aria-label="Non">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </span>
+              <span *ngIf="row.other !== true && row.other !== false" class="bh-compare__text">{{ row.other }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       THÉRAPEUTES — Photos
+  ══════════════════════════════════════ -->
+  <section class="bh-therapists-section bh-container">
+    <div class="bh-therapists-section__head">
+      <p class="bh-section-label">Notre équipe</p>
+      <h2>Rencontrez quelques-uns de nos thérapeutes</h2>
+      <p>Tous vérifiés, accrédités, et prêts à vous accompagner.</p>
+    </div>
+    <div class="bh-therapists-grid">
+      <article class="bh-therapist-card" *ngFor="let t of therapistCards">
+        <div class="bh-therapist-card__img-wrap">
+          <img [src]="t.photo" [alt]="t.name" class="bh-therapist-card__img" />
+          <span class="bh-therapist-card__online" aria-label="En ligne"></span>
+        </div>
+        <div class="bh-therapist-card__body">
+          <h3>{{ t.name }}</h3>
+          <p>{{ t.specialty }}</p>
+          <div class="bh-therapist-card__meta">
+            <span class="bh-therapist-card__exp">{{ t.experience }}</span>
+            <span class="bh-therapist-card__rating">★ {{ t.rating }}</span>
+          </div>
+          <a routerLink="/get-started" class="bh-therapist-card__btn">Voir le profil</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       TÉMOIGNAGES
+  ══════════════════════════════════════ -->
+  <section class="bh-testimonials-section">
+    <div class="bh-container">
+      <div class="bh-testimonials-section__head">
+        <p class="bh-section-label">Ils nous font confiance</p>
+        <h2>Ce que disent nos utilisateurs</h2>
+      </div>
+      <div class="bh-testimonials-grid">
+        <article class="bh-testi-card" *ngFor="let t of testimonials">
+          <div class="bh-testi-card__stars" aria-label="5 étoiles">
+            <svg *ngFor="let s of [1,2,3,4,5]" viewBox="0 0 24 24" fill="currentColor" width="15" height="15">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+          <p>« {{ t.quote }} »</p>
+          <div class="bh-testi-card__author">
+            <div class="bh-testi-card__avatar" [style.background]="t.color" aria-hidden="true">
+              {{ t.initials }}
+            </div>
+            <div>
+              <strong>{{ t.author }}</strong>
+              <span>{{ t.context }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       CTA FINAL
+  ══════════════════════════════════════ -->
+  <section class="bh-cta-final">
+    <div class="bh-cta-final__bg" aria-hidden="true"></div>
+    <div class="bh-container bh-cta-final__inner">
+      <div class="bh-cta-final__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="white" width="28" height="28">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </div>
+      <h2>Commencez votre parcours aujourd'hui</h2>
+      <p>
+        Rejoignez des milliers de personnes qui ont trouvé le soutien dont elles avaient besoin.
+        Votre premier pas vers le mieux-être commence ici.
+      </p>
+      <div class="bh-cta-final__actions">
+        <a routerLink="/get-started" class="bh-btn bh-btn--white bh-btn--lg">
+          Faire le quiz de matching
+        </a>
+        <a routerLink="/login" class="bh-btn bh-btn--ghost-white">
+          J'ai déjà un compte
+        </a>
+      </div>
+      <p class="bh-cta-final__note">
+        Aucun engagement. Annulation à tout moment.
+      </p>
+    </div>
+  </section>
+
+</main>

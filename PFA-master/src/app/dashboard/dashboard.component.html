@@ -1,0 +1,172 @@
+<div class="dash-page">
+
+  <!-- ── Greeting ── -->
+  <div class="dash-greeting">
+    <div class="dash-greeting__text">
+      <h1>Bonjour, {{ data?.user?.nom?.split(' ')[0] }} 👋</h1>
+      <p>Voici un aperçu de votre parcours bien-être</p>
+    </div>
+    <div class="dash-greeting__score" [ngClass]="'score-bg-' + data?.user?.scoreActuel?.toLowerCase()">
+      <span class="dash-greeting__score-label">État actuel</span>
+      <strong>{{ data?.user?.scoreActuel }}</strong>
+      <span>{{ data?.user?.scoreLabel }}</span>
+    </div>
+  </div>
+
+  <!-- ── Stats cards ── -->
+  <div class="dash-stats">
+    <div class="dash-stat-card" *ngFor="let s of data?.stats">
+      <div class="dash-stat-card__icon" [style.background]="s.color + '18'" [style.color]="s.color">
+        <svg *ngIf="s.icon==='chat'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <svg *ngIf="s.icon==='heart'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <svg *ngIf="s.icon==='calendar'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <svg *ngIf="s.icon==='clock'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div class="dash-stat-card__body">
+        <strong>{{ s.value }}</strong>
+        <span>{{ s.label }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+
+    <!-- ── Graphique score ── -->
+    <div class="dash-card dash-card--chart">
+      <div class="dash-card__header">
+        <h3>Évolution du score psychologique</h3>
+        <span class="dash-card__badge dash-card__badge--teal">7 derniers jours</span>
+      </div>
+      <div class="dash-chart">
+        <div class="dash-chart__bars">
+          <div class="dash-chart__bar-wrap" *ngFor="let p of data?.scoreHistory">
+            <div class="dash-chart__bar" [style.height.%]="p.score" [ngClass]="getScoreClass(p.score)">
+              <span class="dash-chart__bar-tip">{{ p.score }}</span>
+            </div>
+            <span class="dash-chart__label">{{ p.date }}</span>
+          </div>
+        </div>
+        <div class="dash-chart__legend">
+          <span class="dash-chart__legend-item dash-chart__legend-item--low">LOW (&lt;40)</span>
+          <span class="dash-chart__legend-item dash-chart__legend-item--medium">MEDIUM (40–70)</span>
+          <span class="dash-chart__legend-item dash-chart__legend-item--high">HIGH (&gt;70)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Plan bien-être ── -->
+    <div class="dash-card">
+      <div class="dash-card__header">
+        <h3>Plan bien-être — Cette semaine</h3>
+        <span class="dash-card__badge dash-card__badge--green">
+          {{ getDoneTasks() }}/7 complétés
+        </span>
+      </div>
+      <div class="dash-plan">
+        <div class="dash-plan__item" *ngFor="let t of data?.planBienEtre"
+             [class.done]="t.fait" (click)="toggleTask(t)">
+          <div class="dash-plan__check" [class.checked]="t.fait">
+            <svg *ngIf="t.fait" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="dash-plan__text">
+            <span class="dash-plan__jour">{{ t.jour }}</span>
+            <span class="dash-plan__tache">{{ t.tache }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Prochains RDV ── -->
+    <div class="dash-card">
+      <div class="dash-card__header">
+        <h3>Prochains rendez-vous</h3>
+        <a routerLink="/psychologues" class="dash-card__link">+ Nouveau RDV</a>
+      </div>
+      <div class="dash-rdv">
+        <div class="dash-rdv__item" *ngFor="let r of data?.rdvProchains">
+          <div class="dash-rdv__left">
+            <div class="dash-rdv__avatar">{{ r.specialiste[0] }}</div>
+            <div>
+              <strong>{{ r.specialiste }}</strong>
+              <span>{{ r.type }} · {{ r.mode }}</span>
+            </div>
+          </div>
+          <div class="dash-rdv__right">
+            <div class="dash-rdv__date">{{ r.date }}</div>
+            <div class="dash-rdv__heure">{{ r.heure }}</div>
+            <span class="dash-rdv__status" [ngClass]="'status-' + r.status.toLowerCase()">
+              {{ r.status === 'CONFIRME' ? 'Confirmé' : 'En attente' }}
+            </span>
+          </div>
+        </div>
+        <div class="dash-rdv__empty" *ngIf="!data?.rdvProchains?.length">
+          <p>Aucun rendez-vous planifié</p>
+          <a routerLink="/psychologues">Prendre un RDV</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Accès rapide ── -->
+    <div class="dash-card">
+      <div class="dash-card__header">
+        <h3>Accès rapide</h3>
+      </div>
+      <div class="dash-quick">
+        <a routerLink="/chatbot" class="dash-quick__item dash-quick__item--teal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Chatbot IA</span>
+          <small>Parler maintenant</small>
+        </a>
+        <a routerLink="/psychologues" class="dash-quick__item dash-quick__item--purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Psychologues</span>
+          <small>{{ data?.user?.sessionsTotales }} sessions</small>
+        </a>
+        <a routerLink="/coaches" class="dash-quick__item dash-quick__item--orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <span>Coaches</span>
+          <small>Développement</small>
+        </a>
+        <a routerLink="/groupes" class="dash-quick__item dash-quick__item--pink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Groupes</span>
+          <small>Communauté</small>
+        </a>
+        <a routerLink="/historique" class="dash-quick__item dash-quick__item--gray">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+            <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+          </svg>
+          <span>Historique</span>
+          <small>Mes sessions</small>
+        </a>
+        <a routerLink="/sos" class="dash-quick__item dash-quick__item--red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>SOS Urgence</span>
+          <small>Aide immédiate</small>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,71 @@
+<div class="groupes-page">
+
+  <div class="groupes-header">
+    <div>
+      <h1>Groupes de support</h1>
+      <p>Des espaces bienveillants animés par des professionnels certifiés</p>
+    </div>
+  </div>
+
+  <div class="groupes-grid">
+    <article class="groupe-card" *ngFor="let g of groupes">
+      <div class="groupe-card__top" [style.background]="g.couleur + '18'" [style.border-color]="g.couleur + '33'">
+        <div class="groupe-card__icon" [style.background]="g.couleur">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="22" height="22">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="groupe-card__theme-badge" [style.background]="g.couleur + '22'" [style.color]="g.couleur">
+          {{ g.theme }}
+        </div>
+      </div>
+
+      <div class="groupe-card__body">
+        <h3>{{ g.titre }}</h3>
+        <p>{{ g.description }}</p>
+
+        <div class="groupe-card__tags">
+          <span *ngFor="let tag of g.tags">{{ tag }}</span>
+        </div>
+
+        <div class="groupe-card__meta">
+          <div class="groupe-card__meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            </svg>
+            <span>{{ g.membres }} / {{ g.maxMembres }} membres</span>
+            <div class="groupe-card__members-bar">
+              <div [style.width.%]="(g.membres / g.maxMembres) * 100"
+                   [style.background]="g.couleur"></div>
+            </div>
+          </div>
+          <div class="groupe-card__meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Prochaine session : {{ g.prochainSession }}
+          </div>
+          <div class="groupe-card__meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            Animé par {{ g.animateur }}
+          </div>
+        </div>
+
+        <button class="groupe-btn" [style.background]="g.couleur"
+                (click)="rejoindre(g)"
+                [disabled]="g.membres >= g.maxMembres">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          {{ g.membres >= g.maxMembres ? 'Groupe complet' : 'Rejoindre le groupe' }}
+        </button>
+      </div>
+    </article>
+  </div>
+
+</div>

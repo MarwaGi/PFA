@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "role": "bot",
+    "contenu": "Bonjour ! Je suis Ahna, votre assistant psychologique. Comment vous sentez-vous aujourd'hui ?",
+    "timestamp": "2026-05-02T09:00:00",
+    "etat": null
+  },
+  {
+    "id": 2,
+    "role": "user",
+    "contenu": "Je me sens très stressé ces derniers temps, surtout au travail.",
+    "timestamp": "2026-05-02T09:01:00",
+    "etat": null
+  },
+  {
+    "id": 3,
+    "role": "bot",
+    "contenu": "Je comprends. Le stress professionnel peut être très pesant. Depuis combien de temps ressentez-vous cela ?",
+    "timestamp": "2026-05-02T09:01:30",
+    "etat": { "score_risque": "LOW", "etat_detecte": "stress" }
+  }
+]

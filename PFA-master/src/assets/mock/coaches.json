@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "nom": "Coach Mohamed Tounsi",
+    "specialite": "Gestion du stress & Performance",
+    "ville": "Tunis",
+    "tarif": 60,
+    "note": 4.8,
+    "avis": 95,
+    "disponible": true,
+    "prochainRdv": "Aujourd'hui 14h00",
+    "experience": "7 ans",
+    "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+    "tags": ["Stress", "Performance", "Leadership"],
+    "bio": "Coach certifié ICF, j'aide les professionnels à retrouver équilibre et efficacité.",
+    "seances": 320,
+    "domaines": ["Gestion du stress", "Leadership", "Reconversion professionnelle"]
+  },
+  {
+    "id": 2,
+    "nom": "Coach Imen Youness",
+    "specialite": "Motivation & Reconversion",
+    "ville": "Sfax",
+    "tarif": 55,
+    "note": 4.9,
+    "avis": 78,
+    "disponible": true,
+    "prochainRdv": "Demain 11h00",
+    "experience": "5 ans",
+    "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
+    "tags": ["Motivation", "Reconversion", "Confiance"],
+    "bio": "Spécialisée dans l'accompagnement des transitions professionnelles et personnelles.",
+    "seances": 210,
+    "domaines": ["Motivation", "Confiance en soi", "Bilan de compétences"]
+  }
+]

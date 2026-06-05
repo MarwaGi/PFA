@@ -1,0 +1,16 @@
+# Node modules
+node_modules/
+
+# Environment — NE PAS COMMITER les secrets
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/

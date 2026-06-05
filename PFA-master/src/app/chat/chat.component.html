@@ -1,0 +1,130 @@
+<div class="chat-spec-page" [class.video-mode]="isVideoMode">
+
+  <!-- ── Vue vidéo ── -->
+  <div class="video-area" *ngIf="isVideoMode">
+    <div class="video-remote">
+      <img [src]="specialiste?.photo" [alt]="specialiste?.nom" class="video-remote__img" />
+      <div class="video-remote__overlay">
+        <span class="video-remote__name">{{ specialiste?.nom }}</span>
+        <span class="video-remote__status">
+          <span class="video-dot"></span> En appel · {{ callDuration }}
+        </span>
+      </div>
+    </div>
+    <div class="video-local">
+      <div class="video-local__placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Vous</span>
+      </div>
+    </div>
+    <div class="video-controls">
+      <button class="video-ctrl" [class.active]="micOn" (click)="micOn = !micOn" title="Micro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </button>
+      <button class="video-ctrl" [class.active]="camOn" (click)="camOn = !camOn" title="Caméra">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+          <polygon points="23 7 16 12 23 17 23 7"/>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+        </svg>
+      </button>
+      <button class="video-ctrl video-ctrl--end" (click)="endCall()" title="Raccrocher">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+          <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.42 19.42 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/>
+          <line x1="23" y1="1" x2="1" y2="23"/>
+        </svg>
+      </button>
+      <button class="video-ctrl" (click)="isVideoMode = false" title="Passer en chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Vue chat ── -->
+  <div class="chat-spec-layout" *ngIf="!isVideoMode">
+
+    <!-- Header -->
+    <div class="chat-spec-header">
+      <div class="chat-spec-header__info">
+        <div class="chat-spec-header__avatar">
+          <img [src]="specialiste?.photo" [alt]="specialiste?.nom" *ngIf="specialiste?.photo" />
+          <span *ngIf="!specialiste?.photo">{{ specialiste?.nom?.[0] }}</span>
+        </div>
+        <div>
+          <strong>{{ specialiste?.nom || 'Spécialiste' }}</strong>
+          <span class="chat-spec-header__status">
+            <span class="chat-spec-header__dot"></span>
+            En ligne · {{ specialiste?.specialite }}
+          </span>
+        </div>
+      </div>
+      <div class="chat-spec-header__actions">
+        <button class="chat-spec-action" (click)="startVideo()" title="Appel vidéo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <polygon points="23 7 16 12 23 17 23 7"/>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+          </svg>
+        </button>
+        <button class="chat-spec-action" title="Appel vocal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-spec-messages" #msgContainer>
+      <div class="chat-spec-date">Aujourd'hui</div>
+
+      <div class="chat-spec-msg" *ngFor="let m of messages"
+           [class.chat-spec-msg--me]="m.role === 'user'"
+           [class.chat-spec-msg--them]="m.role === 'spec'">
+        <div class="chat-spec-msg__avatar" *ngIf="m.role === 'spec'">
+          <img [src]="specialiste?.photo" [alt]="specialiste?.nom" />
+        </div>
+        <div class="chat-spec-msg__bubble">
+          <p>{{ m.contenu }}</p>
+          <span>{{ formatTime(m.timestamp) }}</span>
+        </div>
+      </div>
+
+      <div class="chat-spec-typing" *ngIf="isTyping">
+        <div class="chat-spec-msg__avatar">
+          <img [src]="specialiste?.photo" [alt]="specialiste?.nom" />
+        </div>
+        <div class="chat-spec-typing__dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-spec-input-area">
+      <div class="chat-spec-input-wrap">
+        <textarea
+          [(ngModel)]="inputText"
+          (keydown.enter)="onEnter($event)"
+          placeholder="Écrivez votre message…"
+          rows="1"
+          class="chat-spec-input"
+        ></textarea>
+        <button class="chat-spec-send" (click)="sendMessage()" [disabled]="!inputText.trim()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

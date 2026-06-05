@@ -1,0 +1,205 @@
+<div class="admission-page">
+  <div class="admission-container">
+
+    <!-- En-tête -->
+    <div class="admission-header">
+      <div class="admission-header__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Formulaire d'admission</h1>
+        <p>Ces informations nous permettent de personnaliser votre accompagnement</p>
+      </div>
+    </div>
+
+    <!-- Barre de progression -->
+    <div class="admission-progress">
+      <div class="admission-progress__bar">
+        <div class="admission-progress__fill" [style.width.%]="progressPercent"></div>
+      </div>
+      <div class="admission-progress__steps">
+        <div class="admission-progress__step" [class.active]="currentStep >= 1" [class.done]="currentStep > 1">
+          <span>1</span><p>Identité</p>
+        </div>
+        <div class="admission-progress__step" [class.active]="currentStep >= 2" [class.done]="currentStep > 2">
+          <span>2</span><p>Situation</p>
+        </div>
+        <div class="admission-progress__step" [class.active]="currentStep >= 3">
+          <span>3</span><p>Antécédents</p>
+        </div>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- ── Étape 1 : Identité ── -->
+      <div class="admission-step" *ngIf="currentStep === 1">
+        <h2 class="step-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Informations personnelles
+        </h2>
+
+        <div class="form-field">
+          <label for="nom">Nom complet <span class="required">*</span></label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input id="nom" type="text" formControlName="nom" placeholder="Ex: Yasmine Benali"
+              [class.error-input]="submitted && f['nom'].errors"/>
+          </div>
+          <span class="error-msg" *ngIf="submitted && f['nom'].errors?.['required']">Le nom est requis.</span>
+          <span class="error-msg" *ngIf="submitted && f['nom'].errors?.['minlength']">Minimum 2 caractères.</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="age">Âge <span class="required">*</span></label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+              </svg>
+              <input id="age" type="number" formControlName="age" placeholder="25"
+                [class.error-input]="submitted && f['age'].errors"/>
+            </div>
+            <span class="error-msg" *ngIf="submitted && f['age'].errors">Âge invalide (13–120).</span>
+          </div>
+
+          <div class="form-field">
+            <label>Sexe <span class="required">*</span></label>
+            <div class="radio-group">
+              <label class="radio-option" *ngFor="let s of sexes">
+                <input type="radio" formControlName="sexe" [value]="s"/>
+                <span class="radio-box">{{ s }}</span>
+              </label>
+            </div>
+            <span class="error-msg" *ngIf="submitted && f['sexe'].errors">Requis.</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Statut civil <span class="required">*</span></label>
+          <div class="select-grid">
+            <label class="select-card" *ngFor="let s of statuts">
+              <input type="radio" formControlName="statutCivil" [value]="s"/>
+              <span>{{ s }}</span>
+            </label>
+          </div>
+          <span class="error-msg" *ngIf="submitted && f['statutCivil'].errors">Requis.</span>
+        </div>
+      </div>
+
+      <!-- ── Étape 2 : Situation ── -->
+      <div class="admission-step" *ngIf="currentStep === 2">
+        <h2 class="step-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+          Situation professionnelle & sociale
+        </h2>
+
+        <div class="form-field">
+          <label>Situation professionnelle <span class="required">*</span></label>
+          <div class="select-grid">
+            <label class="select-card" *ngFor="let s of situationsPro">
+              <input type="radio" formControlName="situationProfessionnelle" [value]="s"/>
+              <span>{{ s }}</span>
+            </label>
+          </div>
+          <span class="error-msg" *ngIf="submitted && f['situationProfessionnelle'].errors">Requis.</span>
+        </div>
+
+        <!-- Champ profession conditionnel -->
+        <div class="form-field" *ngIf="isEmploye">
+          <label for="profession">
+            Quelle est votre profession ? <span class="required">*</span>
+          </label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+              <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            </svg>
+            <input id="profession" type="text" formControlName="profession"
+              placeholder="Ex: Ingénieur, Médecin, Enseignant…"
+              [class.error-input]="submitted && isEmploye && f['profession'].errors"/>
+          </div>
+          <span class="error-msg" *ngIf="submitted && isEmploye && f['profession'].errors?.['required']">
+            Veuillez préciser votre profession.
+          </span>
+        </div>
+
+        <div class="form-field">
+          <label for="infosSociales">
+            Informations sociales
+            <span class="label-hint">Famille, entourage, logement…</span>
+          </label>
+          <textarea id="infosSociales" formControlName="informationsSociales" rows="4"
+            placeholder="Ex: Je vis seul(e), j'ai peu de contacts sociaux ces derniers mois…"></textarea>
+        </div>
+      </div>
+
+      <!-- ── Étape 3 : Antécédents ── -->
+      <div class="admission-step" *ngIf="currentStep === 3">
+        <h2 class="step-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/>
+          </svg>
+          Antécédents psychologiques
+        </h2>
+
+        <div class="info-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <p>Ces informations sont strictement confidentielles et servent uniquement à personnaliser votre accompagnement.</p>
+        </div>
+
+        <div class="form-field">
+          <label for="antecedents">Antécédents psychologiques <span class="label-hint">Optionnel</span></label>
+          <textarea id="antecedents" formControlName="antecedentsPsychologiques" rows="5"
+            placeholder="Ex: J'ai déjà consulté un psychologue pour de l'anxiété il y a 2 ans…"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label>Avez-vous déjà suivi une thérapie ?</label>
+          <div class="radio-group">
+            <label class="radio-option" *ngFor="let opt of therapieOptions">
+              <input type="radio" formControlName="dejaSuiviTherapie" [value]="opt.value"/>
+              <span class="radio-box">{{ opt.label }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Navigation ── -->
+      <div class="admission-nav">
+        <button type="button" class="btn-nav btn-nav--back" (click)="prevStep()" *ngIf="currentStep > 1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Précédent
+        </button>
+        <div class="btn-nav--spacer" *ngIf="currentStep === 1"></div>
+
+        <button type="button" class="btn-nav btn-nav--next" (click)="nextStep()" *ngIf="currentStep < 3">
+          Suivant
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+
+        <button type="submit" class="btn-nav btn-nav--submit" *ngIf="currentStep === 3" [disabled]="saving">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          {{ saving ? 'Enregistrement…' : 'Enregistrer mon profil' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
