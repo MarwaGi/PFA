@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { AdminService } from '../services/admin.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-admin',
@@ -7,32 +8,79 @@ import { HttpClient } from '@angular/common/http';
   styleUrls: ['./admin.component.css']
 })
 export class AdminComponent implements OnInit {
-  data: any = null;
+  stats: any = null;
+  users: any[] = [];
+  specialistesEnAttente: any[] = [];
+  sosEvents: any[] = [];
+  isLoading = true;
+  activeTab: 'stats' | 'users' | 'specialistes' | 'sos' = 'stats';
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private adminService: AdminService,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
-    this.http.get('/assets/mock/admin.json').subscribe(d => this.data = d);
+    // Lire le tab depuis les queryParams (liens sidebar)
+    this.route.queryParams.subscribe(params => {
+      if (params['tab']) this.activeTab = params['tab'] as any;
+    });
+    this.loadAll();
   }
 
-  getPercent(val: number, total: number): number {
-    return total ? (val / total) * 100 : 0;
-  }
+  loadAll(): void {
+    this.adminService.getStats().subscribe({
+      next: (res) => { this.stats = res.stats || res; },
+      error: () => {}
+    });
 
-  getTotalScores(): number {
-    return this.data?.scoreDistribution?.reduce((a: number, s: any) => a + s.count, 0) ?? 1;
-  }
+    this.adminService.getUsers().subscribe({
+      next: (res) => { this.users = res.users || res.data || []; },
+      error: () => {}
+    });
 
-  getTotalOrientations(): number {
-    return this.data?.orientationStats?.reduce((a: number, s: any) => a + s.count, 0) ?? 1;
+    this.adminService.getSpecialistesEnAttente().subscribe({
+      next: (res) => {
+        this.specialistesEnAttente = res.specialistes || res.data || [];
+        this.isLoading = false;
+      },
+      error: () => { this.isLoading = false; }
+    });
+
+    this.adminService.getSosEvents().subscribe({
+      next: (res) => { this.sosEvents = res.sosSessions || res.events || res.data || []; },
+      error: () => {}
+    });
   }
 
   valider(s: any): void {
-    this.data.specialistesEnAttente = this.data.specialistesEnAttente.filter((x: any) => x.id !== s.id);
-    this.data.stats.totalSpecialistes++;
+    this.adminService.validerSpecialiste(s._id || s.id).subscribe({
+      next: () => {
+        this.specialistesEnAttente = this.specialistesEnAttente.filter(x => x._id !== s._id);
+        if (this.stats) this.stats.totalSpecialistes = (this.stats.totalSpecialistes || 0) + 1;
+      }
+    });
   }
 
   rejeter(s: any): void {
-    this.data.specialistesEnAttente = this.data.specialistesEnAttente.filter((x: any) => x.id !== s.id);
+    this.adminService.suspendreSpecialiste(s._id || s.id).subscribe({
+      next: () => {
+        this.specialistesEnAttente = this.specialistesEnAttente.filter(x => x._id !== s._id);
+      }
+    });
+  }
+
+  toggleUser(u: any): void {
+    this.adminService.toggleUser(u._id || u.id).subscribe({
+      next: () => { u.isActive = !u.isActive; }
+    });
+  }
+
+  getPercent(val: number, total: number): number {
+    return total ? Math.round((val / total) * 100) : 0;
+  }
+
+  getTotalScores(): number {
+    return this.stats?.scoreDistribution?.reduce((a: number, s: any) => a + (s.count || 0), 0) || 1;
   }
 }

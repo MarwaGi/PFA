@@ -3,6 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { CommonModule, DatePipe } from '@angular/common';
 
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './shared/header/header.component';
@@ -23,6 +24,9 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { HistoriqueComponent } from './historique/historique.component';
 import { AdminComponent } from './admin/admin.component';
 import { SosComponent } from './sos/sos.component';
+import { SpecialisteProfilComponent } from './specialiste-profil/specialiste-profil.component';
+import { SpecialisteDashboardComponent } from './specialiste-dashboard/specialiste-dashboard.component';
+import { ShellComponent } from './shared/shell/shell.component';
 
 // Auth
 import { AuthInterceptor } from './auth/auth.interceptor';
@@ -46,7 +50,10 @@ import { AuthInterceptor } from './auth/auth.interceptor';
     DashboardComponent,
     HistoriqueComponent,
     AdminComponent,
-    SosComponent
+    SosComponent,
+    SpecialisteProfilComponent,
+    SpecialisteDashboardComponent,
+    ShellComponent
   ],
   imports: [
     BrowserModule,
@@ -54,9 +61,11 @@ import { AuthInterceptor } from './auth/auth.interceptor';
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
+    CommonModule,
     AppRoutingModule,
   ],
   providers: [
+    DatePipe,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,

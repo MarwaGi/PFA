@@ -1,24 +1,37 @@
 <div class="psy-page">
 
-  <!-- ── Header ── -->
-  <div class="psy-header">
-    <div class="psy-header__text">
-      <h1>Psychologues</h1>
-      <p>{{ filtered.length }} spécialistes disponibles près de vous</p>
+  <!-- ── Hero Banner ── -->
+  <div class="psy-hero">
+    <div class="psy-hero__content">
+      <span class="psy-hero__tag">Experts certifiés</span>
+      <h1>Nos Psychologues</h1>
+      <p>Des professionnels agréés, disponibles en ligne. Consultation par chat ou vidéo, prise de RDV en quelques clics.</p>
+      <div class="psy-hero__search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="filterList()"
+               placeholder="Rechercher par nom ou spécialité…" />
+      </div>
     </div>
-    <div class="psy-header__search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
-        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-      </svg>
-      <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="filterList()"
-             placeholder="Rechercher par nom ou spécialité…"/>
+    <div class="psy-hero__imgs">
+      <div class="psy-hero__img-main">
+        <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80" alt="Psychologue" />
+      </div>
+      <div class="psy-hero__img-mini">
+        <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=200&q=80" alt="Expert" />
+      </div>
+      <div class="psy-hero__stat-card">
+        <strong>{{ filtered.length }}</strong>
+        <span>spécialistes</span>
+      </div>
     </div>
   </div>
 
   <!-- ── Filtres ── -->
   <div class="psy-filters">
-    <button class="psy-filter-btn" [class.active]="filterDispo === false" (click)="toggleDispo()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+    <button class="psy-filter-btn" [class.active]="filterDispo" (click)="toggleDispo()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
         <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
       </svg>
       Disponible maintenant
@@ -28,6 +41,7 @@
               [class.active]="selectedTag === tag"
               (click)="selectTag(tag)">{{ tag }}</button>
     </div>
+    <span class="psy-count">{{ filtered.length }} résultat(s)</span>
   </div>
 
   <!-- ── Liste ── -->
@@ -49,13 +63,19 @@
             <svg viewBox="0 0 24 24" fill="#f59e0b" width="13" height="13">
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
             </svg>
-            <strong>{{ p.note }}</strong>
-            <span>({{ p.avis }})</span>
+            <strong>{{ p.note || '4.8' }}</strong>
+            <span>({{ p.avis || '0' }})</span>
           </div>
         </div>
 
+        <!-- Biographie courte -->
+        <p class="psy-card__bio" *ngIf="p.biographie">
+          {{ p.biographie.length > 90 ? p.biographie.slice(0, 90) + '…' : p.biographie }}
+        </p>
+
         <div class="psy-card__tags">
           <span *ngFor="let tag of p.tags">{{ tag }}</span>
+          <span class="psy-card__sos" *ngIf="p.garde_sos">🆘 SOS</span>
         </div>
 
         <div class="psy-card__meta">
@@ -63,7 +83,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
             </svg>
-            {{ p.ville }} · {{ p.distance }}
+            {{ p.ville }}
           </div>
           <div class="psy-card__meta-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
@@ -85,9 +105,9 @@
           </button>
           <button class="psy-btn psy-btn--call" (click)="openCall(p, $event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
             </svg>
-            Appel
+            Vidéo
           </button>
           <button class="psy-btn psy-btn--rdv" (click)="openRdv(p, $event)">
             Prendre RDV
@@ -106,6 +126,16 @@
 
 </div>
 
+<!-- Loader -->
+<div class="psy-loading" *ngIf="isLoading">
+  <div class="spinner"></div>
+  <p>Chargement des psychologues…</p>
+</div>
+
+<div class="psy-error" *ngIf="errorMsg">
+  <p>{{ errorMsg }}</p>
+</div>
+
 <!-- Modal RDV -->
 <div class="modal-overlay" *ngIf="showRdv" (click)="showRdv = false">
   <div class="modal-card" (click)="$event.stopPropagation()">
@@ -121,17 +151,31 @@
           <span>{{ selectedPsy.specialite }}</span>
         </div>
       </div>
-      <div class="rdv-slots">
-        <p>Créneaux disponibles :</p>
-        <div class="rdv-slots__grid">
-          <button class="rdv-slot" *ngFor="let slot of rdvSlots"
-                  [class.selected]="selectedSlot === slot"
-                  (click)="selectedSlot = slot">{{ slot }}</button>
-        </div>
+
+      <!-- Succès -->
+      <div class="rdv-success" *ngIf="rdvSuccess">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.5" width="32" height="32">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <p>Rendez-vous confirmé !</p>
       </div>
-      <button class="rdv-confirm" [disabled]="!selectedSlot" (click)="confirmRdv()">
-        Confirmer le rendez-vous
-      </button>
+
+      <div *ngIf="!rdvSuccess">
+        <div class="form-field" style="margin-bottom:12px">
+          <label>Date et heure</label>
+          <input type="datetime-local" [(ngModel)]="rdvDate"
+                 style="width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px"/>
+        </div>
+        <div class="form-field" style="margin-bottom:16px">
+          <label>Motif de la consultation</label>
+          <textarea [(ngModel)]="rdvMotif" rows="3"
+                    placeholder="Décrivez brièvement votre demande…"
+                    style="width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;resize:vertical"></textarea>
+        </div>
+        <button class="rdv-confirm" [disabled]="!rdvDate || !rdvMotif || rdvLoading" (click)="confirmRdv()">
+          {{ rdvLoading ? 'Envoi…' : 'Confirmer le rendez-vous' }}
+        </button>
+      </div>
     </div>
   </div>
 </div>

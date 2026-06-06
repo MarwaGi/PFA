@@ -1,7 +1,5 @@
 .psy-page {
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 2.5rem 1rem 4rem;
+  padding: 0 0 4rem;
   animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -193,6 +191,23 @@
   margin: 0;
   font-size: 0.8rem;
   color: var(--muted-text);
+}
+
+.psy-card__bio {
+  margin: 0 0 0.7rem;
+  font-size: 0.8rem;
+  color: var(--muted-text);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.psy-card__sos {
+  background: rgba(239,68,68,0.12) !important;
+  color: #ef4444 !important;
+  font-size: 0.7rem !important;
 }
 
 .psy-card__rating {
@@ -411,3 +426,114 @@
 
 .rdv-confirm:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(35,183,173,0.4); }
 .rdv-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Spinner ── */
+.psy-loading { text-align:center;padding:60px 0; }
+.spinner { width:36px;height:36px;border:3px solid #e2e8f0;border-top-color:#0d9488;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.psy-error { text-align:center;color:#ef4444;padding:24px; }
+
+/* ── RDV success ── */
+.rdv-success { text-align:center;padding:24px 0; }
+.rdv-success p { color:#0d9488;font-weight:600;margin-top:8px; }
+
+/* ── Hero Banner ── */
+.psy-hero {
+  display: grid; grid-template-columns: 1fr 340px;
+  min-height: 220px; overflow: hidden;
+  background: linear-gradient(120deg, #0d6e68 0%, #23b7ad 100%);
+  margin-bottom: 1.5rem;
+}
+
+.psy-hero__content {
+  padding: 2rem 2rem 1.75rem;
+  display: flex; flex-direction: column; justify-content: center;
+}
+
+.psy-hero__tag {
+  display: inline-block; padding: 3px 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.95); font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 0.6rem; width: fit-content;
+}
+
+.psy-hero h1 {
+  font-size: 1.75rem; font-weight: 800; color: white;
+  margin: 0 0 0.5rem; letter-spacing: -0.02em;
+}
+
+.psy-hero p {
+  color: rgba(255,255,255,0.82); font-size: 0.88rem;
+  line-height: 1.6; margin: 0 0 1.1rem; max-width: 400px;
+}
+
+.psy-hero__search {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0.6rem 1rem;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 999px; max-width: 340px;
+  color: rgba(255,255,255,0.8);
+}
+
+.psy-hero__search:focus-within {
+  background: rgba(255,255,255,0.25);
+}
+
+.psy-hero__search input {
+  border: none; background: transparent;
+  color: white; font-size: 0.85rem; outline: none; width: 100%;
+}
+
+.psy-hero__search input::placeholder { color: rgba(255,255,255,0.6); }
+
+.psy-hero__imgs {
+  position: relative; overflow: hidden;
+}
+
+.psy-hero__img-main {
+  width: 100%; height: 100%; overflow: hidden;
+}
+
+.psy-hero__img-main img {
+  width: 100%; height: 100%; object-fit: cover;
+  object-position: center top; display: block;
+}
+
+.psy-hero__img-mini {
+  position: absolute; bottom: 1rem; left: 1rem;
+  width: 70px; height: 70px; border-radius: 50%;
+  overflow: hidden; border: 3px solid white;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+}
+
+.psy-hero__img-mini img { width: 100%; height: 100%; object-fit: cover; }
+
+.psy-hero__stat-card {
+  position: absolute; top: 1rem; right: 1rem;
+  background: rgba(255,255,255,0.95);
+  border-radius: 10px; padding: 0.6rem 0.9rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.psy-hero__stat-card strong {
+  display: block; font-size: 1.3rem; font-weight: 800; color: #23b7ad;
+}
+
+.psy-hero__stat-card span { font-size: 0.7rem; color: #64748b; font-weight: 600; }
+
+/* Filtres avec padding */
+.psy-filters { padding: 0 1.5rem 1rem; }
+.psy-count { margin-left: auto; font-size: 0.78rem; font-weight: 600; color: var(--muted-text); }
+
+/* Grille */
+.psy-grid { padding: 0 1.5rem; }
+
+@media (max-width: 900px) {
+  .psy-hero { grid-template-columns: 1fr; }
+  .psy-hero__imgs { display: none; }
+  .psy-filters, .psy-grid { padding: 0 1rem; }
+}

@@ -1,0 +1,160 @@
+<!-- Layout 2 colonnes : centre RDV + droite Notes -->
+<div class="spd-page">
+
+  <!-- ════════ CONTENU PRINCIPAL ════════ -->
+  <div class="spd-main">
+
+    <div class="spd-breadcrumb">TABLEAU DE BORD</div>
+
+    <!-- Loader -->
+    <div class="spd-loader" *ngIf="isLoading">
+      <div class="spd-spinner"></div>
+    </div>
+
+    <div *ngIf="!isLoading">
+
+      <!-- Onglets temporels -->
+      <div class="spd-tabs">
+        <button class="spd-tab" [class.active]="activeTab==='precedents'" (click)="activeTab='precedents'">
+          {{ rdvsPrecedents.length }} Précédents
+        </button>
+        <button class="spd-tab" [class.active]="activeTab==='aujourdhui'" (click)="activeTab='aujourdhui'">
+          {{ rdvsAujourdhui.length }} Aujourd'hui
+        </button>
+        <button class="spd-tab" [class.active]="activeTab==='demain'" (click)="activeTab='demain'">
+          {{ rdvsDemain.length }} Demain
+        </button>
+      </div>
+
+      <!-- Liste RDV -->
+      <div class="spd-rdv-list">
+        <div class="spd-empty" *ngIf="filteredRdvs.length === 0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="44" height="44">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <p>Aucun rendez-vous {{ activeTab === 'precedents' ? 'précédent' : activeTab === 'demain' ? 'demain' : "aujourd'hui" }}</p>
+        </div>
+
+        <div class="spd-rdv-card" *ngFor="let r of filteredRdvs"
+             [class.active]="selectedRdv?._id === r._id"
+             (click)="openRdv(r)">
+          <div class="spd-rdv-card__left">
+            <div class="spd-rdv-card__nom">{{ getNomPatient(r) }}</div>
+            <div class="spd-rdv-card__times">
+              <span class="spd-rdv-card__time-start">{{ getHeureDebut(r.date_rdv) }}</span>
+              <span class="spd-rdv-card__duration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                1 heure
+              </span>
+              <span class="spd-rdv-card__time-end">{{ getHeureFin(r.date_rdv) }}</span>
+            </div>
+            <div class="spd-rdv-card__meta">
+              <span class="spd-rdv-card__type">{{ r.type_consultation }}</span>
+              <span *ngIf="r.motif" class="spd-rdv-card__motif">— {{ r.motif }}</span>
+            </div>
+          </div>
+          <div class="spd-rdv-card__right">
+            <div class="spd-rdv-card__avatar">{{ getInitiales(getNomPatient(r)) }}</div>
+            <div class="spd-rdv-card__actions" (click)="$event.stopPropagation()">
+              <button class="spd-rdv-btn spd-rdv-btn--ok" *ngIf="r.status === 'EN_ATTENTE'"
+                      [disabled]="actionLoading === r._id" (click)="confirmer(r, $event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="spd-rdv-btn spd-rdv-btn--cancel" *ngIf="r.status === 'EN_ATTENTE'"
+                      [disabled]="actionLoading === r._id" (click)="annuler(r, $event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <span class="spd-status-dot spd-status-dot--{{ getStatusClass(r.status) }}" [title]="getStatusLabel(r.status)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANNEAU DROIT ════════ -->
+  <aside class="spd-right">
+
+    <div class="spd-right__section">
+      <h3 class="spd-right__title">Notes</h3>
+
+      <div *ngIf="selectedRdv; else noSelection">
+        <div class="spd-note-patient">
+          <div class="spd-note-patient__avatar">{{ getInitiales(getNomPatient(selectedRdv)) }}</div>
+          <div>
+            <div class="spd-note-patient__nom">{{ getNomPatient(selectedRdv) }}</div>
+            <div class="spd-note-patient__date">{{ formatDate(selectedRdv.date_rdv) }}</div>
+          </div>
+          <span class="spd-status-badge" [ngClass]="getStatusClass(selectedRdv.status)">
+            {{ getStatusLabel(selectedRdv.status) }}
+          </span>
+        </div>
+
+        <div class="spd-note-block" *ngIf="dossier">
+          <div class="spd-note-block__header">
+            Dossier
+            <span class="spd-score-pill" [ngClass]="'score-' + (dossier.score_risque || 'low').toLowerCase()">{{ dossier.score_risque }}</span>
+          </div>
+          <div class="spd-note-block__content" *ngIf="dossier.resume_llm">{{ dossier.resume_llm.slice(0,160) }}…</div>
+        </div>
+
+        <div class="spd-note-loading" *ngIf="dossierLoading">
+          <div class="spd-spinner-sm"></div> Chargement…
+        </div>
+
+        <div class="spd-note-block">
+          <div class="spd-note-block__header">
+            Note de consultation
+            <button class="spd-note-edit" *ngIf="selectedRdv.status !== 'TERMINE'"
+                    (click)="saveNotes()" [disabled]="savingNotes || !notes.trim()">
+              {{ savingNotes ? '…' : '✓ Sauvegarder' }}
+            </button>
+          </div>
+          <textarea class="spd-note-area" [(ngModel)]="notes"
+                    [readonly]="selectedRdv.status === 'TERMINE'"
+                    rows="4" placeholder="Notes cliniques…"></textarea>
+        </div>
+
+        <div class="spd-note-actions" *ngIf="selectedRdv.status === 'EN_ATTENTE'">
+          <button class="spd-action-btn spd-action-btn--confirm"
+                  [disabled]="actionLoading === selectedRdv._id" (click)="confirmer(selectedRdv)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+            Confirmer le RDV
+          </button>
+          <button class="spd-action-btn spd-action-btn--cancel"
+                  [disabled]="actionLoading === selectedRdv._id" (click)="annuler(selectedRdv)">
+            Annuler
+          </button>
+        </div>
+      </div>
+
+      <ng-template #noSelection>
+        <div class="spd-no-selection">
+          <p>Sélectionnez un rendez-vous pour voir les détails et notes</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="spd-right__section">
+      <h3 class="spd-right__title">Dernières activités</h3>
+      <div class="spd-activity-list" *ngIf="recentActivities.length > 0">
+        <div class="spd-activity-group" *ngFor="let act of recentActivities.slice(0,5)">
+          <div class="spd-activity-dot"></div>
+          <div class="spd-activity-content">
+            <div class="spd-activity-time">{{ act.time }}</div>
+            <div class="spd-activity-text">
+              <span class="spd-activity-action">{{ act.action }}</span>
+              <a class="spd-activity-link">{{ act.patient }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spd-no-selection" *ngIf="recentActivities.length === 0">
+        <p>Aucune activité récente</p>
+      </div>
+    </div>
+
+  </aside>
+
+</div>

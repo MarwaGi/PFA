@@ -24,9 +24,17 @@ export class LoginComponent {
     this.errorMessage = '';
 
     this.authService.login(this.email, this.password).subscribe({
-      next: () => {
+      next: (res) => {
         this.isLoading = false;
-        this.router.navigate(['/dashboard']);
+        const role = res.user?.role || 'utilisateur';
+        // Redirection selon le rôle
+        if (role === 'admin') {
+          this.router.navigate(['/admin']);
+        } else if (['psychologue', 'coach', 'animateur'].includes(role)) {
+          this.router.navigate(['/mes-rdv']);
+        } else {
+          this.router.navigate(['/dashboard']);
+        }
       },
       error: (err) => {
         this.isLoading = false;

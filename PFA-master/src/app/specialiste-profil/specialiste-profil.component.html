@@ -1,0 +1,153 @@
+<div class="sp-page">
+  <div class="sp-container">
+
+    <div class="sp-header">
+      <div class="sp-header__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Mon profil spécialiste</h1>
+        <p>Complétez votre profil pour être visible sur la plateforme</p>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div style="text-align:center;padding:40px" *ngIf="isLoading">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- Succès -->
+    <div class="sp-success" *ngIf="saved">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.5" width="40" height="40">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <h3>Profil soumis avec succès !</h3>
+      <p>En attente de validation par l'administrateur.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!isLoading && !saved">
+
+      <!-- ── Infos générales ── -->
+      <div class="sp-card">
+        <h3 class="sp-card__title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Informations générales
+        </h3>
+
+        <div class="sp-field">
+          <label>Spécialité <span class="required">*</span></label>
+          <input type="text" formControlName="specialite"
+                 placeholder="Ex: Thérapie cognitive, Coaching de vie…"/>
+          <span class="sp-error" *ngIf="form.get('specialite')?.touched && form.get('specialite')?.errors">
+            La spécialité est requise.
+          </span>
+        </div>
+
+        <div class="sp-field">
+          <label>Biographie <span class="required">*</span></label>
+          <textarea formControlName="biographie" rows="5"
+                    placeholder="Décrivez votre parcours, votre approche thérapeutique et ce qui vous motive…"></textarea>
+          <span class="sp-error" *ngIf="form.get('biographie')?.touched && form.get('biographie')?.errors?.['minlength']">
+            Minimum 50 caractères.
+          </span>
+        </div>
+
+        <div class="sp-field sp-field--half">
+          <label>Tarif (DT / séance)</label>
+          <input type="number" formControlName="tarif" min="0" placeholder="80"/>
+        </div>
+      </div>
+
+      <!-- ── Langues ── -->
+      <div class="sp-card">
+        <h3 class="sp-card__title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          Langues parlées
+        </h3>
+        <div class="sp-langues">
+          <button type="button" class="sp-langue-btn"
+                  *ngFor="let l of langues"
+                  [class.active]="isLangueSelected(l)"
+                  (click)="toggleLangue(l)">{{ l }}</button>
+        </div>
+      </div>
+
+      <!-- ── Disponibilités ── -->
+      <div class="sp-card">
+        <div class="sp-card__header">
+          <h3 class="sp-card__title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Disponibilités
+          </h3>
+          <button type="button" class="sp-add-btn" (click)="addDispo()">+ Ajouter</button>
+        </div>
+
+        <div class="sp-dispo-list" formArrayName="disponibilites">
+          <div class="sp-dispo-row" *ngFor="let d of dispos.controls; let i = index" [formGroupName]="i">
+            <select formControlName="jour">
+              <option *ngFor="let j of jours" [value]="j">{{ j | titlecase }}</option>
+            </select>
+            <input type="time" formControlName="heure_debut"/>
+            <span>→</span>
+            <input type="time" formControlName="heure_fin"/>
+            <button type="button" class="sp-remove-btn" (click)="removeDispo(i)">✕</button>
+          </div>
+          <p style="color:#94a3b8;font-size:13px" *ngIf="dispos.length === 0">
+            Aucune disponibilité ajoutée.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Diplômes ── -->
+      <div class="sp-card">
+        <div class="sp-card__header">
+          <h3 class="sp-card__title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+            Diplômes & Certifications
+          </h3>
+          <button type="button" class="sp-add-btn" (click)="addDiplome()">+ Ajouter</button>
+        </div>
+
+        <div class="sp-diplome-list" formArrayName="diplomes">
+          <div class="sp-diplome-row" *ngFor="let d of diplomes.controls; let i = index" [formGroupName]="i">
+            <input type="text"   formControlName="titre"       placeholder="Titre du diplôme"/>
+            <input type="text"   formControlName="institution" placeholder="Institution"/>
+            <input type="number" formControlName="annee"       placeholder="Année" style="width:90px"/>
+            <button type="button" class="sp-remove-btn" (click)="removeDiplome(i)">✕</button>
+          </div>
+          <p style="color:#94a3b8;font-size:13px" *ngIf="diplomes.length === 0">
+            Aucun diplôme ajouté.
+          </p>
+        </div>
+      </div>
+
+      <!-- Erreur -->
+      <div class="sp-error-banner" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+      <!-- Submit -->
+      <div class="sp-actions">
+        <button type="button" class="sp-btn sp-btn--cancel" (click)="router.navigate(['/dashboard'])">
+          Annuler
+        </button>
+        <button type="submit" class="sp-btn sp-btn--submit" [disabled]="form.invalid || saving">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          {{ saving ? 'Enregistrement…' : 'Soumettre mon profil' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

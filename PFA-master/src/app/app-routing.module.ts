@@ -17,6 +17,8 @@ import { HistoriqueComponent } from './historique/historique.component';
 import { AdminComponent } from './admin/admin.component';
 import { SosComponent } from './sos/sos.component';
 import { AuthGuard } from './auth/auth.guard';
+import { SpecialisteProfilComponent } from './specialiste-profil/specialiste-profil.component';
+import { SpecialisteDashboardComponent } from './specialiste-dashboard/specialiste-dashboard.component';
 
 const routes: Routes = [
   // ── Routes publiques ──────────────────────────────────────────────────────
@@ -37,6 +39,8 @@ const routes: Routes = [
   { path: 'historique',   component: HistoriqueComponent,    canActivate: [AuthGuard] },
   { path: 'admin',        component: AdminComponent,         canActivate: [AuthGuard] },
   { path: 'sos',          component: SosComponent,           canActivate: [AuthGuard] },
+  { path: 'mon-profil-specialiste', component: SpecialisteProfilComponent, canActivate: [AuthGuard] },
+  { path: 'mes-rdv',               component: SpecialisteDashboardComponent, canActivate: [AuthGuard] },
 
   // ── Pages statiques ───────────────────────────────────────────────────────
   {

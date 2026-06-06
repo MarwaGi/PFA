@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { SpecialisteService } from '../services/specialiste.service';
+import { RdvService } from '../services/rdv.service';
 
 @Component({
   selector: 'app-coaches',
@@ -9,24 +10,103 @@ import { HttpClient } from '@angular/common/http';
 })
 export class CoachesComponent implements OnInit {
   coaches: any[] = [];
+  isLoading = true;
+  errorMsg = '';
 
-  constructor(private http: HttpClient, private router: Router) {}
+  showRdv = false;
+  selectedCoach: any = null;
+  rdvDate = '';
+  rdvMotif = '';
+  rdvLoading = false;
+  rdvSuccess = false;
+
+  constructor(
+    private specialisteService: SpecialisteService,
+    private rdvService: RdvService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
-    this.http.get<any[]>('/assets/mock/coaches.json').subscribe(data => {
-      this.coaches = data;
+    this.specialisteService.getAll('coach').subscribe({
+      next: (res) => {
+        const data = res.specialistes || res.data || res || [];
+        this.coaches = data.map((s: any) => this.mapCoach(s));
+        this.isLoading = false;
+      },
+      error: () => {
+        this.errorMsg = 'Impossible de charger les coaches.';
+        this.isLoading = false;
+      }
     });
   }
 
+  private mapCoach(s: any): any {
+    const user = s.userId || {};
+    // Photos coaching/développement personnel — tons chauds
+    const coachPhotos = [
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
+    ];
+    const idx = s._id ? parseInt(s._id.slice(-1), 16) % coachPhotos.length : 0;
+    return {
+      _id: s._id,
+      nom: `${user.prenom || ''} ${user.nom || ''}`.trim() || 'Coach',
+      specialite: s.specialite,
+      note: s.note || 4.6,
+      avis: s.nombre_avis || 0,
+      tarif: s.tarif || 60,
+      photo: s.photo_url && s.photo_url !== ''
+        ? s.photo_url
+        : coachPhotos[idx],
+      disponible: (s.disponibilites || []).length > 0,
+      bio: s.biographie || '',
+      domaines: s.langues || ['français', 'arabe'],
+      seances: s.nombre_avis || 0,
+      experience: s.diplomes?.[0]?.annee
+        ? `${new Date().getFullYear() - s.diplomes[0].annee} ans`
+        : '5+ ans',
+      prochainRdv: this.getProchainCreneau(s.disponibilites),
+    };
+  }
+
+  private getProchainCreneau(dispos: any[]): string {
+    if (!dispos || dispos.length === 0) return 'Sur demande';
+    const d = dispos[0];
+    return `${d.jour} ${d.heure_debut}`;
+  }
+
   openChat(c: any): void {
-    this.router.navigate(['/chat'], { queryParams: { specialiste: c.id, type: 'coach' } });
+    this.router.navigate(['/chat'], { queryParams: { specialiste: c._id, type: 'coach' } });
   }
 
   openVideo(c: any): void {
-    this.router.navigate(['/chat'], { queryParams: { specialiste: c.id, type: 'coach', mode: 'video' } });
+    this.router.navigate(['/chat'], { queryParams: { specialiste: c._id, type: 'coach', mode: 'video' } });
   }
 
   openRdv(c: any): void {
-    alert(`Réservation avec ${c.nom} — fonctionnalité à venir`);
+    this.selectedCoach = c;
+    this.rdvDate = '';
+    this.rdvMotif = '';
+    this.rdvSuccess = false;
+    this.showRdv = true;
+  }
+
+  confirmRdv(): void {
+    if (!this.rdvDate || !this.rdvMotif) return;
+    this.rdvLoading = true;
+    this.rdvService.creerRdv(this.selectedCoach._id, this.rdvDate, this.rdvMotif).subscribe({
+      next: () => {
+        this.rdvLoading = false;
+        this.rdvSuccess = true;
+        setTimeout(() => { this.showRdv = false; this.rdvSuccess = false; }, 2000);
+      },
+      error: () => {
+        this.rdvLoading = false;
+        alert('Erreur lors de la réservation.');
+      }
+    });
   }
 }

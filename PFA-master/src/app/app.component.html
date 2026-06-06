@@ -1,6 +1,5 @@
-<div class="app-shell">
-	<app-header></app-header>
-	<main class="app-content" [@routeAnimations]="prepareRoute(outlet)">
-		<router-outlet #outlet="outlet"></router-outlet>
-	</main>
-</div>
+<app-shell>
+  <main [@routeAnimations]="prepareRoute(outlet)">
+    <router-outlet #outlet="outlet"></router-outlet>
+  </main>
+</app-shell>

@@ -1,172 +1,263 @@
-<div class="dash-page">
+<!-- Dashboard Utilisateur — Style Oripio, Palette Ahna Maak -->
+<div class="db-page">
 
-  <!-- ── Greeting ── -->
-  <div class="dash-greeting">
-    <div class="dash-greeting__text">
-      <h1>Bonjour, {{ data?.user?.nom?.split(' ')[0] }} 👋</h1>
-      <p>Voici un aperçu de votre parcours bien-être</p>
+  <!-- ── Welcome row ── -->
+  <div class="db-welcome">
+    <div class="db-welcome__left">
+      <h1>Bonjour, {{ user?.prenom || 'vous' }} 👋</h1>
+      <p>Suivez votre bien-être psychologique et vos sessions.</p>
     </div>
-    <div class="dash-greeting__score" [ngClass]="'score-bg-' + data?.user?.scoreActuel?.toLowerCase()">
-      <span class="dash-greeting__score-label">État actuel</span>
-      <strong>{{ data?.user?.scoreActuel }}</strong>
-      <span>{{ data?.user?.scoreLabel }}</span>
-    </div>
-  </div>
-
-  <!-- ── Stats cards ── -->
-  <div class="dash-stats">
-    <div class="dash-stat-card" *ngFor="let s of data?.stats">
-      <div class="dash-stat-card__icon" [style.background]="s.color + '18'" [style.color]="s.color">
-        <svg *ngIf="s.icon==='chat'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+    <div class="db-welcome__right">
+      <span class="db-date">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        {{ today }}
+      </span>
+      <a routerLink="/chatbot" class="db-btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
-        <svg *ngIf="s.icon==='heart'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-        </svg>
-        <svg *ngIf="s.icon==='calendar'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
-          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-        <svg *ngIf="s.icon==='clock'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
-          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-        </svg>
-      </div>
-      <div class="dash-stat-card__body">
-        <strong>{{ s.value }}</strong>
-        <span>{{ s.label }}</span>
-      </div>
+        Parler à Ahna
+      </a>
     </div>
   </div>
 
-  <div class="dash-grid">
+  <!-- Loader -->
+  <div class="db-loader" *ngIf="isLoading">
+    <div class="db-spinner"></div>
+  </div>
 
-    <!-- ── Graphique score ── -->
-    <div class="dash-card dash-card--chart">
-      <div class="dash-card__header">
-        <h3>Évolution du score psychologique</h3>
-        <span class="dash-card__badge dash-card__badge--teal">7 derniers jours</span>
-      </div>
-      <div class="dash-chart">
-        <div class="dash-chart__bars">
-          <div class="dash-chart__bar-wrap" *ngFor="let p of data?.scoreHistory">
-            <div class="dash-chart__bar" [style.height.%]="p.score" [ngClass]="getScoreClass(p.score)">
-              <span class="dash-chart__bar-tip">{{ p.score }}</span>
-            </div>
-            <span class="dash-chart__label">{{ p.date }}</span>
-          </div>
-        </div>
-        <div class="dash-chart__legend">
-          <span class="dash-chart__legend-item dash-chart__legend-item--low">LOW (&lt;40)</span>
-          <span class="dash-chart__legend-item dash-chart__legend-item--medium">MEDIUM (40–70)</span>
-          <span class="dash-chart__legend-item dash-chart__legend-item--high">HIGH (&gt;70)</span>
-        </div>
-      </div>
-    </div>
+  <div *ngIf="!isLoading">
 
-    <!-- ── Plan bien-être ── -->
-    <div class="dash-card">
-      <div class="dash-card__header">
-        <h3>Plan bien-être — Cette semaine</h3>
-        <span class="dash-card__badge dash-card__badge--green">
-          {{ getDoneTasks() }}/7 complétés
-        </span>
-      </div>
-      <div class="dash-plan">
-        <div class="dash-plan__item" *ngFor="let t of data?.planBienEtre"
-             [class.done]="t.fait" (click)="toggleTask(t)">
-          <div class="dash-plan__check" [class.checked]="t.fait">
-            <svg *ngIf="t.fait" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12">
-              <polyline points="20 6 9 17 4 12"/>
+    <!-- ── KPI Cards (style Oripio 3 cards) ── -->
+    <div class="db-kpis">
+
+      <!-- Sessions chat -->
+      <div class="db-kpi-card">
+        <div class="db-kpi-card__top">
+          <div class="db-kpi-card__icon db-kpi-card__icon--teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
           </div>
-          <div class="dash-plan__text">
-            <span class="dash-plan__jour">{{ t.jour }}</span>
-            <span class="dash-plan__tache">{{ t.tache }}</span>
-          </div>
+          <span class="db-kpi-card__label">Sessions chat</span>
+          <button class="db-kpi-card__more">···</button>
         </div>
+        <div class="db-kpi-card__value">{{ data?.stats?.[0]?.value || 0 }}</div>
+        <div class="db-kpi-card__trend db-kpi-card__trend--up">
+          +{{ data?.stats?.[0]?.value || 0 }} ce mois
+        </div>
+        <a routerLink="/historique" class="db-kpi-card__link">Voir l'historique →</a>
       </div>
+
+      <!-- Rendez-vous -->
+      <div class="db-kpi-card">
+        <div class="db-kpi-card__top">
+          <div class="db-kpi-card__icon db-kpi-card__icon--purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <span class="db-kpi-card__label">Rendez-vous</span>
+          <button class="db-kpi-card__more">···</button>
+        </div>
+        <div class="db-kpi-card__value">{{ data?.stats?.[2]?.value || 0 }}</div>
+        <div class="db-kpi-card__trend db-kpi-card__trend--up">Ce mois</div>
+        <a routerLink="/profil" class="db-kpi-card__link">Voir mes RDV →</a>
+      </div>
+
+      <!-- Score bien-être -->
+      <div class="db-kpi-card">
+        <div class="db-kpi-card__top">
+          <div class="db-kpi-card__icon db-kpi-card__icon--green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <span class="db-kpi-card__label">Score bien-être</span>
+          <button class="db-kpi-card__more">···</button>
+        </div>
+        <div class="db-kpi-card__value">{{ data?.user?.scoreActuel || 'LOW' }}</div>
+        <div class="db-kpi-card__trend db-kpi-card__trend--up">{{ data?.user?.scoreLabel || 'Bien-être stable' }}</div>
+        <a routerLink="/chatbot" class="db-kpi-card__link">Nouvelle session →</a>
+      </div>
+
     </div>
 
-    <!-- ── Prochains RDV ── -->
-    <div class="dash-card">
-      <div class="dash-card__header">
-        <h3>Prochains rendez-vous</h3>
-        <a routerLink="/psychologues" class="dash-card__link">+ Nouveau RDV</a>
-      </div>
-      <div class="dash-rdv">
-        <div class="dash-rdv__item" *ngFor="let r of data?.rdvProchains">
-          <div class="dash-rdv__left">
-            <div class="dash-rdv__avatar">{{ r.specialiste[0] }}</div>
-            <div>
-              <strong>{{ r.specialiste }}</strong>
-              <span>{{ r.type }} · {{ r.mode }}</span>
+    <!-- ── Grille principale ── -->
+    <div class="db-grid">
+
+      <!-- Graphique évolution (large) -->
+      <div class="db-card db-card--chart">
+        <div class="db-card__header">
+          <h3>Évolution du score psychologique</h3>
+          <div class="db-card__header-right">
+            <span class="db-tag db-tag--teal">Cette année</span>
+          </div>
+        </div>
+
+        <!-- Graphique si données -->
+        <div class="db-chart" *ngIf="data?.scoreHistory?.length > 0">
+          <div class="db-chart__bars">
+            <div class="db-chart__bar-col" *ngFor="let p of data?.scoreHistory">
+              <div class="db-chart__bar-wrap">
+                <span class="db-chart__bar-val" *ngIf="p.score > 50">{{ p.score }}</span>
+                <div class="db-chart__bar" [style.height.%]="p.score" [ngClass]="getScoreClass(p.score)"></div>
+              </div>
+              <span class="db-chart__lbl">{{ p.date }}</span>
             </div>
           </div>
-          <div class="dash-rdv__right">
-            <div class="dash-rdv__date">{{ r.date }}</div>
-            <div class="dash-rdv__heure">{{ r.heure }}</div>
-            <span class="dash-rdv__status" [ngClass]="'status-' + r.status.toLowerCase()">
-              {{ r.status === 'CONFIRME' ? 'Confirmé' : 'En attente' }}
-            </span>
+          <div class="db-chart__legend">
+            <span><span class="db-legend-dot" style="background:#10b981"></span>LOW</span>
+            <span><span class="db-legend-dot" style="background:#f59e0b"></span>MEDIUM</span>
+            <span><span class="db-legend-dot" style="background:#ef4444"></span>HIGH</span>
           </div>
         </div>
-        <div class="dash-rdv__empty" *ngIf="!data?.rdvProchains?.length">
-          <p>Aucun rendez-vous planifié</p>
-          <a routerLink="/psychologues">Prendre un RDV</a>
+
+        <!-- Vide -->
+        <div class="db-empty-chart" *ngIf="!data?.scoreHistory?.length">
+          <div class="db-empty-chart__wave">
+            <svg viewBox="0 0 400 100" fill="none" width="100%" height="80">
+              <path d="M0 70 Q50 30 100 55 Q150 80 200 40 Q250 10 300 35 Q350 60 400 25 L400 100 L0 100Z"
+                    fill="rgba(35,183,173,0.08)"/>
+              <path d="M0 70 Q50 30 100 55 Q150 80 200 40 Q250 10 300 35 Q350 60 400 25"
+                    stroke="rgba(35,183,173,0.4)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p>Commencez une session avec Ahna pour voir votre évolution</p>
+          <a routerLink="/chatbot" class="db-btn-ghost">Démarrer →</a>
         </div>
       </div>
-    </div>
 
-    <!-- ── Accès rapide ── -->
-    <div class="dash-card">
-      <div class="dash-card__header">
-        <h3>Accès rapide</h3>
+      <!-- Prochains RDV -->
+      <div class="db-card">
+        <div class="db-card__header">
+          <h3>Prochains RDV</h3>
+          <a routerLink="/psychologues" class="db-card__link">+ Nouveau</a>
+        </div>
+        <div class="db-rdv-list">
+          <div class="db-rdv-item" *ngFor="let r of data?.rdvProchains">
+            <div class="db-rdv-avatar">{{ r.specialiste[0] }}</div>
+            <div class="db-rdv-info">
+              <strong>{{ r.specialiste }}</strong>
+              <span>{{ r.date }} à {{ r.heure }}</span>
+            </div>
+            <span class="db-status" [ngClass]="r.status === 'CONFIRME' ? 'db-status--green' : 'db-status--orange'">
+              {{ r.status === 'CONFIRME' ? '● Confirmé' : '● Attente' }}
+            </span>
+          </div>
+          <div class="db-empty" *ngIf="!data?.rdvProchains?.length">
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(35,183,173,0.25)" stroke-width="1.5" width="36" height="36">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>Aucun RDV planifié</p>
+            <a routerLink="/psychologues" class="db-btn-ghost">Prendre un RDV →</a>
+          </div>
+        </div>
       </div>
-      <div class="dash-quick">
-        <a routerLink="/chatbot" class="dash-quick__item dash-quick__item--teal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
+
+      <!-- Services rapides (style My Wallet) -->
+      <div class="db-card">
+        <div class="db-card__header">
+          <h3>Services</h3>
+          <span class="db-tag db-tag--gray">Disponibles</span>
+        </div>
+        <div class="db-services-grid">
+          <a routerLink="/psychologues" class="db-service-item">
+            <div class="db-service-item__icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;border:1.5px solid rgba(139,92,246,0.2)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <div class="db-service-item__name">Psychologues</div>
+              <div class="db-service-item__sub db-service-item__sub--active">Actif</div>
+            </div>
+          </a>
+          <a routerLink="/coaches" class="db-service-item">
+            <div class="db-service-item__icon" style="background:rgba(249,115,22,0.1);color:#f97316;border:1.5px solid rgba(249,115,22,0.2)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <div>
+              <div class="db-service-item__name">Coaches</div>
+              <div class="db-service-item__sub db-service-item__sub--active">Actif</div>
+            </div>
+          </a>
+          <a routerLink="/groupes" class="db-service-item">
+            <div class="db-service-item__icon" style="background:rgba(236,72,153,0.1);color:#db2777;border:1.5px solid rgba(236,72,153,0.2)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </div>
+            <div>
+              <div class="db-service-item__name">Groupes</div>
+              <div class="db-service-item__sub db-service-item__sub--active">Actif</div>
+            </div>
+          </a>
+          <a routerLink="/chatbot" class="db-service-item">
+            <div class="db-service-item__icon" style="background:rgba(35,183,173,0.1);color:#23b7ad;border:1.5px solid rgba(35,183,173,0.2)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <div class="db-service-item__name">Chatbot IA</div>
+              <div class="db-service-item__sub db-service-item__sub--active">Actif</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Sessions récentes (style Recent Transaction) -->
+      <div class="db-card db-card--full">
+        <div class="db-card__header">
+          <h3>Sessions récentes</h3>
+          <div class="db-card__header-right">
+            <a routerLink="/historique" class="db-card__link">Voir tout</a>
+            <button class="db-filter-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+              </svg>
+              Filtrer
+            </button>
+          </div>
+        </div>
+
+        <div class="db-sessions-table" *ngIf="recentSessions.length > 0">
+          <div class="db-sessions-table__head">
+            <span>Session</span>
+            <span>Date</span>
+            <span>État</span>
+            <span>Score</span>
+            <span>Orientation</span>
+          </div>
+          <div class="db-sessions-table__row" *ngFor="let s of recentSessions">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="db-session-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:0.84rem;font-weight:600;color:var(--text-color)">Session Ahna</div>
+                <div style="font-size:0.72rem;color:var(--muted-text)">{{ s.messages?.length || 0 }} messages</div>
+              </div>
+            </div>
+            <span style="font-size:0.82rem;color:var(--muted-text)">{{ formatDate(s.createdAt) }}</span>
+            <span style="font-size:0.82rem;color:var(--text-color)">{{ s.etat_detecte || '—' }}</span>
+            <span class="db-score-badge" [ngClass]="'score-' + (s.score_risque || 'low').toLowerCase()">
+              {{ s.score_risque || 'LOW' }}
+            </span>
+            <span class="db-status db-status--green">● {{ s.orientation || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="db-empty" *ngIf="!recentSessions.length">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgba(35,183,173,0.25)" stroke-width="1.5" width="40" height="40">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
-          <span>Chatbot IA</span>
-          <small>Parler maintenant</small>
-        </a>
-        <a routerLink="/psychologues" class="dash-quick__item dash-quick__item--purple">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-          </svg>
-          <span>Psychologues</span>
-          <small>{{ data?.user?.sessionsTotales }} sessions</small>
-        </a>
-        <a routerLink="/coaches" class="dash-quick__item dash-quick__item--orange">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-          </svg>
-          <span>Coaches</span>
-          <small>Développement</small>
-        </a>
-        <a routerLink="/groupes" class="dash-quick__item dash-quick__item--pink">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          <span>Groupes</span>
-          <small>Communauté</small>
-        </a>
-        <a routerLink="/historique" class="dash-quick__item dash-quick__item--gray">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
-            <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
-          </svg>
-          <span>Historique</span>
-          <small>Mes sessions</small>
-        </a>
-        <a routerLink="/sos" class="dash-quick__item dash-quick__item--red">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24">
-            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          <span>SOS Urgence</span>
-          <small>Aide immédiate</small>
-        </a>
+          <p>Aucune session pour le moment</p>
+          <a routerLink="/chatbot" class="db-btn-ghost">Commencer une session →</a>
+        </div>
       </div>
-    </div>
 
+    </div>
   </div>
 </div>

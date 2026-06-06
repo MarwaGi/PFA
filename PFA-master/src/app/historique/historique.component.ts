@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HistoriqueService } from '../services/historique.service';
 
 @Component({
   selector: 'app-historique',
@@ -11,21 +11,31 @@ export class HistoriqueComponent implements OnInit {
   filtered: any[] = [];
   filterScore = '';
   selected: any = null;
+  isLoading = true;
+  errorMsg = '';
 
   private orientationLabels: Record<string, string> = {
-    conseils:     'Plan bien-être',
-    psychologue:  'Psychologue recommandé',
-    coach:        'Coach de vie',
-    groupe:       'Groupe de support',
-    sos:          'Urgence SOS'
+    conseils:    'Plan bien-être',
+    psychologue: 'Psychologue recommandé',
+    coach:       'Coach de vie',
+    groupe:      'Groupe de support',
+    SOS:         'Urgence SOS',
+    en_cours:    'En cours',
   };
 
-  constructor(private http: HttpClient) {}
+  constructor(private historiqueService: HistoriqueService) {}
 
   ngOnInit(): void {
-    this.http.get<any[]>('/assets/mock/historique.json').subscribe(data => {
-      this.sessions = data;
-      this.filtered = data;
+    this.historiqueService.getSessions().subscribe({
+      next: (res) => {
+        this.sessions = res.sessions || res.data || res || [];
+        this.filtered = [...this.sessions];
+        this.isLoading = false;
+      },
+      error: () => {
+        this.errorMsg = 'Impossible de charger l\'historique.';
+        this.isLoading = false;
+      }
     });
   }
 
@@ -33,12 +43,13 @@ export class HistoriqueComponent implements OnInit {
     this.filterScore = score;
     this.filtered = score
       ? this.sessions.filter(s => s.score_risque === score)
-      : this.sessions;
+      : [...this.sessions];
   }
 
   formatDate(iso: string): string {
+    if (!iso) return '';
     return new Date(iso).toLocaleDateString('fr-FR', {
-      weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
+      weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
     });
   }
 
@@ -47,6 +58,9 @@ export class HistoriqueComponent implements OnInit {
   }
 
   openDetail(s: any): void {
-    this.selected = s;
+    this.historiqueService.getSession(s._id).subscribe({
+      next: (res) => { this.selected = res.session || res; },
+      error: () => { this.selected = s; }
+    });
   }
 }

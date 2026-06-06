@@ -6,47 +6,44 @@
       <p>{{ sessions.length }} sessions enregistrées</p>
     </div>
     <div class="hist-header__filters">
-      <button class="hist-filter" [class.active]="filterScore === ''"
-              (click)="setFilter('')">Toutes</button>
-      <button class="hist-filter hist-filter--low"    [class.active]="filterScore === 'LOW'"
-              (click)="setFilter('LOW')">LOW</button>
-      <button class="hist-filter hist-filter--medium" [class.active]="filterScore === 'MEDIUM'"
-              (click)="setFilter('MEDIUM')">MEDIUM</button>
-      <button class="hist-filter hist-filter--high"   [class.active]="filterScore === 'HIGH'"
-              (click)="setFilter('HIGH')">HIGH</button>
+      <button class="hist-filter"              [class.active]="filterScore === ''"       (click)="setFilter('')">Toutes</button>
+      <button class="hist-filter hist-filter--low"    [class.active]="filterScore === 'LOW'"    (click)="setFilter('LOW')">LOW</button>
+      <button class="hist-filter hist-filter--medium" [class.active]="filterScore === 'MEDIUM'" (click)="setFilter('MEDIUM')">MEDIUM</button>
+      <button class="hist-filter hist-filter--high"   [class.active]="filterScore === 'HIGH'"   (click)="setFilter('HIGH')">HIGH</button>
     </div>
   </div>
 
+  <!-- Loader -->
+  <div style="text-align:center;padding:60px 0" *ngIf="isLoading">
+    <div class="spinner" style="width:36px;height:36px;border:3px solid #e2e8f0;border-top-color:#0d9488;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto"></div>
+    <p style="color:#64748b;margin-top:12px">Chargement…</p>
+  </div>
+  <div style="text-align:center;color:#ef4444;padding:24px" *ngIf="errorMsg">{{ errorMsg }}</div>
+
   <!-- Timeline -->
-  <div class="hist-timeline">
+  <div class="hist-timeline" *ngIf="!isLoading">
     <div class="hist-item" *ngFor="let s of filtered" (click)="openDetail(s)">
-      <div class="hist-item__dot" [ngClass]="'dot-' + s.score_risque.toLowerCase()"></div>
+      <div class="hist-item__dot" [ngClass]="'dot-' + (s.score_risque || 'low').toLowerCase()"></div>
       <div class="hist-item__card">
         <div class="hist-item__top">
           <div class="hist-item__meta">
-            <span class="hist-item__date">{{ formatDate(s.date) }}</span>
-            <span class="hist-item__badge" [ngClass]="'badge-' + s.score_risque.toLowerCase()">
-              {{ s.score_risque }}
+            <span class="hist-item__date">{{ formatDate(s.createdAt) }}</span>
+            <span class="hist-item__badge" [ngClass]="'badge-' + (s.score_risque || 'low').toLowerCase()">
+              {{ s.score_risque || 'LOW' }}
             </span>
-            <span class="hist-item__etat">{{ s.etat_detecte }}</span>
+            <span class="hist-item__etat">{{ s.etat_detecte || 'inconnu' }}</span>
           </div>
           <div class="hist-item__stats">
             <span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
-              {{ s.nbMessages }} messages
-            </span>
-            <span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-              {{ s.duree }}
+              {{ s.messages?.length || 0 }} messages
             </span>
           </div>
         </div>
-        <p class="hist-item__resume">{{ s.resume }}</p>
-        <div class="hist-item__orientation">
+        <p class="hist-item__resume">{{ s.resume_llm || 'Aucun résumé disponible.' }}</p>
+        <div class="hist-item__orientation" *ngIf="s.orientation && s.orientation !== 'en_cours'">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
             <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
           </svg>
@@ -55,11 +52,12 @@
       </div>
     </div>
 
-    <div class="hist-empty" *ngIf="filtered.length === 0">
+    <div class="hist-empty" *ngIf="filtered.length === 0 && !isLoading">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
         <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
       </svg>
       <p>Aucune session pour ce filtre</p>
+      <a routerLink="/chatbot" style="color:#0d9488;font-weight:600">Démarrer une session →</a>
     </div>
   </div>
 
@@ -69,20 +67,20 @@
       <div class="hist-modal__header">
         <div>
           <h3>Détail de la session</h3>
-          <span>{{ formatDate(selected.date) }}</span>
+          <span>{{ formatDate(selected.createdAt) }}</span>
         </div>
         <button (click)="selected = null">✕</button>
       </div>
       <div class="hist-modal__body">
         <div class="hist-modal__row">
           <span>Score de risque</span>
-          <span class="hist-item__badge" [ngClass]="'badge-' + selected.score_risque.toLowerCase()">
+          <span class="hist-item__badge" [ngClass]="'badge-' + (selected.score_risque || 'low').toLowerCase()">
             {{ selected.score_risque }}
           </span>
         </div>
         <div class="hist-modal__row">
           <span>État détecté</span>
-          <strong>{{ selected.etat_detecte }}</strong>
+          <strong>{{ selected.etat_detecte || 'inconnu' }}</strong>
         </div>
         <div class="hist-modal__row">
           <span>Orientation</span>
@@ -90,15 +88,20 @@
         </div>
         <div class="hist-modal__row">
           <span>Messages échangés</span>
-          <strong>{{ selected.nbMessages }}</strong>
+          <strong>{{ selected.messages?.length || 0 }}</strong>
         </div>
-        <div class="hist-modal__row">
-          <span>Durée</span>
-          <strong>{{ selected.duree }}</strong>
-        </div>
-        <div class="hist-modal__resume">
+        <div class="hist-modal__resume" *ngIf="selected.resume_llm">
           <p class="hist-modal__resume-label">Résumé IA</p>
-          <p>{{ selected.resume }}</p>
+          <p>{{ selected.resume_llm }}</p>
+        </div>
+        <!-- Messages de la session -->
+        <div class="hist-modal__messages" *ngIf="selected.messages?.length">
+          <p class="hist-modal__resume-label">Conversation</p>
+          <div class="hist-msg" *ngFor="let m of selected.messages"
+               [ngClass]="m.role === 'user' ? 'hist-msg--user' : 'hist-msg--bot'">
+            <span class="hist-msg__role">{{ m.role === 'user' ? 'Vous' : 'Ahna' }}</span>
+            <p>{{ m.contenu }}</p>
+          </div>
         </div>
         <a routerLink="/chatbot" class="hist-modal__btn" (click)="selected = null">
           Nouvelle session

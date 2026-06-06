@@ -1,71 +1,166 @@
-<div class="groupes-page">
+<div class="grp-page" *ngIf="!activeGroupe">
 
-  <div class="groupes-header">
-    <div>
+  <!-- ── Hero Banner ── -->
+  <div class="grp-hero">
+    <div class="grp-hero__content">
+      <span class="grp-hero__tag">Communauté & Soutien</span>
       <h1>Groupes de support</h1>
-      <p>Des espaces bienveillants animés par des professionnels certifiés</p>
+      <p>Des espaces bienveillants et sécurisés, animés par des professionnels certifiés. Brisez l'isolement et partagez avec des personnes qui vous comprennent.</p>
+      <div class="grp-hero__stats">
+        <div class="grp-hero__stat">
+          <strong>{{ groupes.length }}</strong>
+          <span>groupes actifs</span>
+        </div>
+        <div class="grp-hero__stat-sep"></div>
+        <div class="grp-hero__stat">
+          <strong>100%</strong>
+          <span>animés par des pros</span>
+        </div>
+        <div class="grp-hero__stat-sep"></div>
+        <div class="grp-hero__stat">
+          <strong>Gratuit</strong>
+          <span>pour les membres</span>
+        </div>
+      </div>
+    </div>
+    <div class="grp-hero__illus">
+      <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80"
+           alt="Groupe de support" />
+      <div class="grp-hero__illus-overlay"></div>
     </div>
   </div>
 
-  <div class="groupes-grid">
-    <article class="groupe-card" *ngFor="let g of groupes">
-      <div class="groupe-card__top" [style.background]="g.couleur + '18'" [style.border-color]="g.couleur + '33'">
-        <div class="groupe-card__icon" [style.background]="g.couleur">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="22" height="22">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
+  <!-- Loader -->
+  <div class="grp-loader" *ngIf="isLoading">
+    <div class="grp-spinner"></div>
+    <p>Chargement des groupes…</p>
+  </div>
+  <div class="grp-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+  <!-- ── Grille des groupes ── -->
+  <div class="grp-grid" *ngIf="!isLoading">
+
+    <article class="grp-card" *ngFor="let g of groupes">
+
+      <!-- Photo thématique -->
+      <div class="grp-card__img">
+        <img [src]="g.photo" [alt]="g.titre" />
+        <div class="grp-card__img-overlay" [style.background]="'linear-gradient(180deg, transparent 30%, ' + g.couleur + 'dd 100%)'"></div>
+        <!-- Badge thème sur la photo -->
+        <div class="grp-card__theme-badge" [style.background]="g.couleur">
+          {{ g.theme | titlecase }}
         </div>
-        <div class="groupe-card__theme-badge" [style.background]="g.couleur + '22'" [style.color]="g.couleur">
-          {{ g.theme }}
+        <!-- Nb membres sur la photo -->
+        <div class="grp-card__members-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          </svg>
+          {{ g.membres }}/{{ g.maxMembres }}
         </div>
       </div>
 
-      <div class="groupe-card__body">
+      <!-- Corps de la carte -->
+      <div class="grp-card__body">
         <h3>{{ g.titre }}</h3>
-        <p>{{ g.description }}</p>
+        <p class="grp-card__desc">{{ g.description }}</p>
 
-        <div class="groupe-card__tags">
-          <span *ngFor="let tag of g.tags">{{ tag }}</span>
+        <!-- Barre de progression membres -->
+        <div class="grp-card__progress">
+          <div class="grp-card__progress-bar">
+            <div [style.width.%]="(g.membres / g.maxMembres) * 100"
+                 [style.background]="g.couleur"></div>
+          </div>
+          <span class="grp-card__progress-text">{{ g.membres }} / {{ g.maxMembres }} membres</span>
         </div>
 
-        <div class="groupe-card__meta">
-          <div class="groupe-card__meta-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-            </svg>
-            <span>{{ g.membres }} / {{ g.maxMembres }} membres</span>
-            <div class="groupe-card__members-bar">
-              <div [style.width.%]="(g.membres / g.maxMembres) * 100"
-                   [style.background]="g.couleur"></div>
-            </div>
+        <!-- Animateur -->
+        <div class="grp-card__animateur">
+          <div class="grp-card__animateur-avatar" [style.background]="g.couleur">
+            {{ g.animateurInitiales }}
           </div>
-          <div class="groupe-card__meta-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
-              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-            </svg>
-            Prochaine session : {{ g.prochainSession }}
-          </div>
-          <div class="groupe-card__meta-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-            </svg>
-            Animé par {{ g.animateur }}
+          <div>
+            <div class="grp-card__animateur-name">{{ g.animateur }}</div>
+            <div class="grp-card__animateur-role">Animateur certifié</div>
           </div>
         </div>
 
-        <button class="groupe-btn" [style.background]="g.couleur"
-                (click)="rejoindre(g)"
-                [disabled]="g.membres >= g.maxMembres">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+        <!-- Session prochaine -->
+        <div class="grp-card__session">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Prochaine session : <strong>{{ g.prochainSession }}</strong>
+        </div>
+
+        <!-- Bouton rejoindre -->
+        <button class="grp-card__btn"
+                [style.background]="g.membres >= g.maxMembres ? '#94a3b8' : g.couleur"
+                [disabled]="g.membres >= g.maxMembres || joiningId === g._id"
+                (click)="rejoindre(g)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="15" height="15">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          {{ g.membres >= g.maxMembres ? 'Groupe complet' : 'Rejoindre le groupe' }}
+          {{ joiningId === g._id ? 'Connexion…' : g.membres >= g.maxMembres ? 'Groupe complet' : g.estMembre ? 'Entrer dans le groupe' : 'Rejoindre' }}
         </button>
       </div>
     </article>
+
+    <div class="grp-empty" *ngIf="groupes.length === 0 && !isLoading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="rgba(35,183,173,0.3)" stroke-width="1.5" width="48" height="48">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+      </svg>
+      <p>Aucun groupe disponible pour le moment.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ CHAT GROUPE ════════════ -->
+<div class="grp-chat" *ngIf="activeGroupe">
+  <div class="grp-chat__header" [style.background]="'linear-gradient(120deg,' + activeGroupe.couleur + ',' + activeGroupe.couleur + 'cc)'">
+    <button class="grp-chat__back" (click)="fermerChat()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+    </button>
+    <img [src]="activeGroupe.photo" class="grp-chat__header-img" [alt]="activeGroupe.titre" />
+    <div class="grp-chat__header-info">
+      <strong>{{ activeGroupe.titre }}</strong>
+      <span>{{ activeGroupe.membres }} membres · {{ activeGroupe.animateur }}</span>
+    </div>
+    <span class="grp-chat__header-badge">{{ activeGroupe.theme | titlecase }}</span>
   </div>
 
+  <div class="grp-chat__messages">
+    <div class="grp-chat__empty" *ngIf="activeGroupe.messages?.length === 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="rgba(35,183,173,0.3)" stroke-width="1.5" width="44" height="44">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <p>Soyez le premier à écrire dans ce groupe 💬</p>
+    </div>
+    <div class="grp-chat__msg" *ngFor="let m of activeGroupe.messages">
+      <div class="grp-chat__msg-avatar" [style.background]="activeGroupe.couleur">
+        {{ getInitiales(m.userId?.prenom || 'U') }}
+      </div>
+      <div class="grp-chat__msg-bubble">
+        <span class="grp-chat__msg-author" [style.color]="activeGroupe.couleur">
+          {{ m.userId?.prenom || 'Membre' }}
+        </span>
+        <p>{{ m.contenu }}</p>
+        <span class="grp-chat__msg-time">{{ formatTime(m.timestamp) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp-chat__input">
+    <textarea [(ngModel)]="newMessage" rows="1"
+              placeholder="Écrire un message…"
+              (keydown.enter)="$event.preventDefault(); envoyerMessage()"></textarea>
+    <button (click)="envoyerMessage()" [disabled]="!newMessage.trim() || sendingMsg"
+            [style.background]="activeGroupe.couleur">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="16" height="16">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
 </div>

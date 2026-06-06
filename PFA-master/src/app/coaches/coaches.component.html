@@ -7,7 +7,14 @@
     </div>
   </div>
 
-  <div class="coaches-grid">
+  <!-- Loader -->
+  <div style="text-align:center;padding:60px 0" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p style="color:#64748b;margin-top:12px">Chargement des coaches…</p>
+  </div>
+  <div style="text-align:center;color:#ef4444;padding:24px" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+  <div class="coaches-grid" *ngIf="!isLoading">
     <article class="coach-card" *ngFor="let c of coaches">
       <div class="coach-card__img">
         <img [src]="c.photo" [alt]="c.nom" />
@@ -78,6 +85,53 @@
         </div>
       </div>
     </article>
+
+    <div style="text-align:center;color:#94a3b8;padding:60px 0" *ngIf="coaches.length === 0 && !isLoading">
+      <p>Aucun coach disponible pour le moment.</p>
+    </div>
   </div>
 
+</div>
+
+<!-- Modal RDV Coach -->
+<div class="modal-overlay" *ngIf="showRdv" (click)="showRdv = false">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-card__header">
+      <h3>Réserver une séance</h3>
+      <button class="modal-close" (click)="showRdv = false">✕</button>
+    </div>
+    <div class="modal-card__body" *ngIf="selectedCoach">
+      <div class="rdv-psy-info">
+        <img [src]="selectedCoach.photo" [alt]="selectedCoach.nom" />
+        <div>
+          <strong>{{ selectedCoach.nom }}</strong>
+          <span>{{ selectedCoach.specialite }}</span>
+        </div>
+      </div>
+
+      <div class="rdv-success" *ngIf="rdvSuccess">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.5" width="32" height="32">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <p>Séance réservée avec succès !</p>
+      </div>
+
+      <div *ngIf="!rdvSuccess">
+        <div class="form-field" style="margin-bottom:12px">
+          <label>Date et heure</label>
+          <input type="datetime-local" [(ngModel)]="rdvDate"
+                 style="width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px"/>
+        </div>
+        <div class="form-field" style="margin-bottom:16px">
+          <label>Objectif de la séance</label>
+          <textarea [(ngModel)]="rdvMotif" rows="3"
+                    placeholder="Ex: Gestion du stress, reconversion professionnelle…"
+                    style="width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;resize:vertical"></textarea>
+        </div>
+        <button class="rdv-confirm" [disabled]="!rdvDate || !rdvMotif || rdvLoading" (click)="confirmRdv()">
+          {{ rdvLoading ? 'Envoi…' : 'Confirmer la réservation' }}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

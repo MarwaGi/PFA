@@ -1,9 +1,10 @@
 <header class="header">
   <div class="container">
-    <!-- Logo -->
+
+    <!-- ── Logo ── -->
     <a routerLink="/" class="logo" (click)="mobileMenuOpen=false">
       <div class="logo-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="white">
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
         </svg>
       </div>
@@ -13,91 +14,304 @@
       </div>
     </a>
 
-    <!-- Desktop Nav -->
+    <!-- ══════════════════════════════════════
+         NAV DESKTOP
+    ══════════════════════════════════════ -->
     <nav class="nav-desktop">
-      <ng-container *ngIf="isAuthenticated; else publicNav">
-        <a routerLink="/dashboard"    routerLinkActive="active" class="nav-link">Tableau de bord</a>
-        <a routerLink="/chatbot"      routerLinkActive="active" class="nav-link">Chatbot IA</a>
-        <a routerLink="/psychologues" routerLinkActive="active" class="nav-link">Psychologues</a>
-        <a routerLink="/coaches"      routerLinkActive="active" class="nav-link">Coaches</a>
-        <a routerLink="/groupes"      routerLinkActive="active" class="nav-link">Groupes</a>
-      </ng-container>
-      <ng-template #publicNav>
-        <a routerLink="/about" routerLinkActive="active" class="nav-link">A propos</a>
-        <a routerLink="/services" routerLinkActive="active" class="nav-link">Services</a>
-      </ng-template>
+
+      <!-- Home — toujours visible -->
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" class="nav-link">
+        Accueil
+      </a>
+
+      <!-- ── Chatbot IA direct dans navbar ── -->
+      <a routerLink="/chatbot" routerLinkActive="active" class="nav-link nav-link--chatbot"
+         *ngIf="isAuthenticated && !isSpecialiste && !isAdmin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Chatbot IA
+      </a>
+
+      <!-- ── Mon Espace (dropdown avec sidebar items) ── -->
+      <div class="nav-dropdown" *ngIf="isAuthenticated && !isSpecialiste && !isAdmin">
+        <button class="nav-link nav-link--dropdown" (click)="toggleProfile()"
+                [class.active]="showProfileMenu">
+          Mon Espace
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"
+               [style.transform]="showProfileMenu ? 'rotate(180deg)' : 'none'"
+               style="transition:.2s">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        <div class="nav-dropdown__menu" *ngIf="showProfileMenu">
+          <div class="nav-dropdown__header">Mon espace personnel</div>
+
+          <button class="nav-dropdown__item" (click)="navigate('/dashboard')">
+            <div class="nav-dropdown__item-icon nav-dropdown__item-icon--teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+            </div>
+            <div>
+              <div class="nav-dropdown__item-title">Tableau de bord</div>
+              <div class="nav-dropdown__item-desc">Vue d'ensemble de votre bien-être</div>
+            </div>
+          </button>
+
+          <button class="nav-dropdown__item" (click)="navigate('/historique')">
+            <div class="nav-dropdown__item-icon nav-dropdown__item-icon--purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="nav-dropdown__item-title">Historique</div>
+              <div class="nav-dropdown__item-desc">Vos sessions et évolution</div>
+            </div>
+          </button>
+
+          <button class="nav-dropdown__item" (click)="navigate('/profil')">
+            <div class="nav-dropdown__item-icon nav-dropdown__item-icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="nav-dropdown__item-title">Mon profil</div>
+              <div class="nav-dropdown__item-desc">Informations personnelles & RDV</div>
+            </div>
+          </button>
+
+          <button class="nav-dropdown__item" (click)="navigate('/formulaire')">
+            <div class="nav-dropdown__item-icon" style="background:rgba(34,197,94,0.1);color:#16a34a">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586l5.414 5.414V19a2 2 0 0 1-2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="nav-dropdown__item-title">Formulaire admission</div>
+              <div class="nav-dropdown__item-desc">Compléter votre profil psychologique</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Services (dropdown) — Psychologues, Coaches, Groupes ── -->
+      <div class="nav-dropdown" *ngIf="isAuthenticated && !isSpecialiste && !isAdmin">
+        <button class="nav-link nav-link--dropdown" (click)="toggleServices()"
+                [class.active]="showServicesMenu">
+          Services
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"
+               [style.transform]="showServicesMenu ? 'rotate(180deg)' : 'none'"
+               style="transition:.2s">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        <div class="nav-dropdown__menu" *ngIf="showServicesMenu">
+          <div class="nav-dropdown__header">Spécialistes & Communauté</div>
+
+          <button class="nav-dropdown__item" (click)="navigate('/psychologues')">
+            <div class="nav-dropdown__item-icon nav-dropdown__item-icon--purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="nav-dropdown__item-title">Psychologues</div>
+              <div class="nav-dropdown__item-desc">Consultations avec des experts certifiés</div>
+            </div>
+          </button>
+
+          <button class="nav-dropdown__item" (click)="navigate('/coaches')">
+            <div class="nav-dropdown__item-icon nav-dropdown__item-icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="nav-dropdown__item-title">Coaches de vie</div>
+              <div class="nav-dropdown__item-desc">Stress, motivation, reconversion</div>
+            </div>
+          </button>
+
+          <button class="nav-dropdown__item" (click)="navigate('/groupes')">
+            <div class="nav-dropdown__item-icon nav-dropdown__item-icon--pink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div>
+              <div class="nav-dropdown__item-title">Groupes de support</div>
+              <div class="nav-dropdown__item-desc">Anxiété, dépression, burn-out, isolement</div>
+            </div>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Liens publics si non connecté -->
+      <a routerLink="/about"    routerLinkActive="active" class="nav-link" *ngIf="!isAuthenticated">À propos</a>
+      <a routerLink="/services" routerLinkActive="active" class="nav-link" *ngIf="!isAuthenticated">Services</a>
+
     </nav>
 
-    <!-- Actions -->
+    <!-- ── Actions droite ── -->
     <div class="header-actions">
-      <!-- Dark mode toggle -->
-      <button class="btn-icon" (click)="toggleDarkMode()" title="Changer le thème">
-        <svg *ngIf="!isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+      <!-- Dark mode -->
+      <button class="btn-icon" (click)="toggleDarkMode()" title="Thème">
+        <svg *ngIf="!isDarkMode" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
-        <svg *ngIf="isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
-          <line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/>
-          <line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        <svg *ngIf="isDarkMode" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
         </svg>
       </button>
 
-      <!-- Authenticated -->
-      <ng-container *ngIf="isAuthenticated; else authButtons">
-        <a routerLink="/profil" class="btn-profile">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      <!-- ── Utilisateur connecté (pas spécialiste, pas admin) ── -->
+      <ng-container *ngIf="isAuthenticated && !isSpecialiste && !isAdmin">
+
+        <!-- Bouton SOS urgent -->
+        <button class="btn-sos" (click)="navigate('/sos')" title="SOS Urgence">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
-          <span>{{ userName }}</span>
-        </a>
-        <button class="btn-logout" (click)="logout()" title="Déconnexion">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
+          SOS
         </button>
+
+        <!-- Avatar + dropdown Profil -->
+        <div class="nav-dropdown">
+          <button class="btn-user" (click)="toggleProfile()">
+            <div class="btn-user__avatar">{{ userInitials }}</div>
+            <span class="btn-user__name">{{ userName }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"
+                 [style.transform]="showProfileMenu ? 'rotate(180deg)' : 'none'"
+                 style="transition:.2s;color:var(--muted-text)">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <!-- Menu profil dropdown -->
+          <div class="nav-dropdown__menu nav-dropdown__menu--right" *ngIf="showProfileMenu">
+            <div class="nav-dropdown__profile-header">
+              <div class="nav-dropdown__profile-avatar">{{ userInitials }}</div>
+              <div>
+                <div style="font-weight:700;font-size:0.88rem">{{ userFullName }}</div>
+                <div style="font-size:0.72rem;color:var(--muted-text)">Utilisateur</div>
+              </div>
+            </div>
+            <div class="nav-dropdown__divider"></div>
+
+            <button class="nav-dropdown__item nav-dropdown__item--compact" (click)="navigate('/dashboard')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              <span>Tableau de bord</span>
+            </button>
+
+            <button class="nav-dropdown__item nav-dropdown__item--compact" (click)="navigate('/historique')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+              </svg>
+              <span>Historique sessions</span>
+            </button>
+
+            <button class="nav-dropdown__item nav-dropdown__item--compact" (click)="navigate('/profil')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>Mon profil</span>
+            </button>
+
+            <button class="nav-dropdown__item nav-dropdown__item--compact" (click)="navigate('/formulaire')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586l5.414 5.414V19a2 2 0 0 1-2 2z"/>
+              </svg>
+              <span>Formulaire admission</span>
+            </button>
+
+            <div class="nav-dropdown__divider"></div>
+
+            <button class="nav-dropdown__item nav-dropdown__item--compact nav-dropdown__item--sos" (click)="navigate('/sos')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>SOS Urgence</span>
+            </button>
+
+            <div class="nav-dropdown__divider"></div>
+
+            <button class="nav-dropdown__item nav-dropdown__item--compact nav-dropdown__item--logout" (click)="logout()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              <span>Déconnexion</span>
+            </button>
+          </div>
+        </div>
       </ng-container>
 
-      <!-- Not authenticated -->
-      <ng-template #authButtons>
-        <a routerLink="/login" class="btn-connexion">Connexion</a>
+      <!-- Non connecté -->
+      <ng-container *ngIf="!isAuthenticated">
+        <a routerLink="/login"       class="btn-connexion">Connexion</a>
         <a routerLink="/get-started" class="btn-inscription">Get Started</a>
-      </ng-template>
+      </ng-container>
 
       <!-- Mobile hamburger -->
       <button class="btn-mobile-menu" (click)="toggleMobileMenu()">
-        <svg *ngIf="!mobileMenuOpen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg *ngIf="!mobileMenuOpen" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
         </svg>
-        <svg *ngIf="mobileMenuOpen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg *ngIf="mobileMenuOpen" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
       </button>
     </div>
   </div>
 
-  <!-- Mobile Menu -->
+  <!-- ══ MENU MOBILE ══ -->
   <div class="mobile-menu" *ngIf="mobileMenuOpen">
     <nav class="mobile-nav">
-      <ng-container *ngIf="isAuthenticated; else publicMobileNav">
-        <a routerLink="/dashboard"    class="mobile-nav-link" (click)="mobileMenuOpen=false">Tableau de bord</a>
-        <a routerLink="/chatbot"      class="mobile-nav-link" (click)="mobileMenuOpen=false">Chatbot IA</a>
-        <a routerLink="/psychologues" class="mobile-nav-link" (click)="mobileMenuOpen=false">Psychologues</a>
-        <a routerLink="/coaches"      class="mobile-nav-link" (click)="mobileMenuOpen=false">Coaches</a>
-        <a routerLink="/groupes"      class="mobile-nav-link" (click)="mobileMenuOpen=false">Groupes</a>
-        <a routerLink="/historique"   class="mobile-nav-link" (click)="mobileMenuOpen=false">Historique</a>
+
+      <a routerLink="/" class="mobile-nav-link" (click)="mobileMenuOpen=false">🏠 Accueil</a>
+
+      <ng-container *ngIf="isAuthenticated && !isSpecialiste && !isAdmin">
+
+        <!-- Services section -->
+        <div class="mobile-nav-section">Services</div>
+        <a routerLink="/chatbot"      class="mobile-nav-link mobile-nav-link--service" (click)="mobileMenuOpen=false">🤖 Chatbot IA</a>
+        <a routerLink="/psychologues" class="mobile-nav-link mobile-nav-link--service" (click)="mobileMenuOpen=false">🧠 Psychologues</a>
+        <a routerLink="/coaches"      class="mobile-nav-link mobile-nav-link--service" (click)="mobileMenuOpen=false">⭐ Coaches</a>
+        <a routerLink="/groupes"      class="mobile-nav-link mobile-nav-link--service" (click)="mobileMenuOpen=false">👥 Groupes</a>
+
+        <!-- Mon espace -->
+        <div class="mobile-nav-section">Mon espace</div>
+        <a routerLink="/dashboard"    class="mobile-nav-link" (click)="mobileMenuOpen=false">📊 Tableau de bord</a>
+        <a routerLink="/historique"   class="mobile-nav-link" (click)="mobileMenuOpen=false">📈 Historique</a>
+        <a routerLink="/profil"       class="mobile-nav-link" (click)="mobileMenuOpen=false">👤 Mon profil</a>
         <a routerLink="/sos"          class="mobile-nav-link mobile-sos" (click)="mobileMenuOpen=false">🆘 SOS Urgence</a>
-        <a routerLink="/profil"       class="mobile-nav-link" (click)="mobileMenuOpen=false">Profil</a>
-        <button class="mobile-nav-link mobile-logout" (click)="logout()">Déconnexion</button>
+        <button class="mobile-nav-link mobile-logout" (click)="logout()">↩ Déconnexion</button>
+
       </ng-container>
-      <ng-template #publicMobileNav>
-        <a routerLink="/about" class="mobile-nav-link" (click)="mobileMenuOpen=false">A propos</a>
-        <a routerLink="/services" class="mobile-nav-link" (click)="mobileMenuOpen=false">Services</a>
-        <a routerLink="/login" class="mobile-nav-link" (click)="mobileMenuOpen=false">Connexion</a>
+
+      <ng-container *ngIf="!isAuthenticated">
+        <a routerLink="/about"       class="mobile-nav-link" (click)="mobileMenuOpen=false">À propos</a>
+        <a routerLink="/services"    class="mobile-nav-link" (click)="mobileMenuOpen=false">Services</a>
+        <a routerLink="/login"       class="mobile-nav-link" (click)="mobileMenuOpen=false">Connexion</a>
         <a routerLink="/get-started" class="mobile-nav-link mobile-signup" (click)="mobileMenuOpen=false">Get Started</a>
-      </ng-template>
+      </ng-container>
+
     </nav>
   </div>
 </header>
