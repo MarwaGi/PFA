@@ -131,6 +131,9 @@
       <button class="adm-tab" [class.active]="activeTab==='specialistes'" (click)="activeTab='specialistes'">
         Spécialistes <span class="adm-tab__badge adm-tab__badge--orange" *ngIf="specialistesEnAttente.length">{{ specialistesEnAttente.length }}</span>
       </button>
+      <button class="adm-tab" [class.active]="activeTab==='groupes'"      (click)="activeTab='groupes'">
+        Groupes <span class="adm-tab__badge" *ngIf="groupes.length">{{ groupes.length }}</span>
+      </button>
       <button class="adm-tab" [class.active]="activeTab==='sos'"          (click)="activeTab='sos'">
         Alertes SOS <span class="adm-tab__badge adm-tab__badge--red" *ngIf="sosEvents.length">{{ sosEvents.length }}</span>
       </button>
@@ -147,7 +150,7 @@
             <span class="adm-badge adm-badge--orange">{{ specialistesEnAttente.length }} en attente</span>
           </div>
           <div class="adm-specialist-list">
-            <div class="adm-specialist-item" *ngFor="let s of specialistesEnAttente.slice(0,4)">
+            <div class="adm-specialist-item" *ngFor="let s of filteredSpecialistes.slice(0,4)">
               <div class="adm-specialist-avatar">{{ (s.userId?.prenom || 'S')[0] }}</div>
               <div class="adm-specialist-info">
                 <strong>{{ s.userId?.prenom }} {{ s.userId?.nom }}</strong>
@@ -163,7 +166,7 @@
                 </button>
               </div>
             </div>
-            <div class="adm-empty" *ngIf="specialistesEnAttente.length === 0">
+            <div class="adm-empty" *ngIf="filteredSpecialistes.length === 0">
               <svg viewBox="0 0 24 24" fill="none" stroke="rgba(35,183,173,0.3)" stroke-width="1.5" width="32" height="32"><polyline points="20 6 9 17 4 12"/></svg>
               <p>Aucun spécialiste en attente</p>
             </div>
@@ -193,7 +196,7 @@
             <span class="adm-badge adm-badge--red">{{ sosEvents.length }}</span>
           </div>
           <div class="adm-sos-list">
-            <div class="adm-sos-item" *ngFor="let e of sosEvents.slice(0,4)">
+            <div class="adm-sos-item" *ngFor="let e of filteredSosEvents.slice(0,4)">
               <div class="adm-sos-dot"></div>
               <div class="adm-sos-info">
                 <strong>{{ e.userId?.prenom }} {{ e.userId?.nom }}</strong>
@@ -201,7 +204,7 @@
               </div>
               <span class="adm-badge adm-badge--red">CRITICAL</span>
             </div>
-            <div class="adm-empty" *ngIf="sosEvents.length === 0">
+            <div class="adm-empty" *ngIf="filteredSosEvents.length === 0">
               <svg viewBox="0 0 24 24" fill="none" stroke="rgba(35,183,173,0.3)" stroke-width="1.5" width="32" height="32"><polyline points="20 6 9 17 4 12"/></svg>
               <p>Aucune alerte SOS</p>
             </div>
@@ -226,7 +229,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let u of users; let i = index">
+              <tr *ngFor="let u of filteredUsers; let i = index">
                 <td style="color:var(--muted-text);font-size:12px">{{ (i+1).toString().padStart(2,'0') }}</td>
                 <td>
                   <div style="display:flex;align-items:center;gap:8px">
@@ -253,7 +256,7 @@
               </tr>
             </tbody>
           </table>
-          <div class="adm-empty" *ngIf="users.length === 0"><p>Aucun utilisateur.</p></div>
+          <div class="adm-empty" *ngIf="filteredUsers.length === 0"><p>Aucun utilisateur.</p></div>
         </div>
       </div>
     </div>
@@ -271,7 +274,7 @@
               <tr><th>#</th><th>Spécialiste</th><th>Type</th><th>Spécialité</th><th>Tarif</th><th>Actions</th></tr>
             </thead>
             <tbody>
-              <tr *ngFor="let s of specialistesEnAttente; let i = index">
+              <tr *ngFor="let s of filteredSpecialistes; let i = index">
                 <td style="color:var(--muted-text);font-size:12px">{{ (i+1).toString().padStart(2,'0') }}</td>
                 <td>
                   <div style="display:flex;align-items:center;gap:8px">
@@ -300,10 +303,49 @@
               </tr>
             </tbody>
           </table>
-          <div class="adm-empty" *ngIf="specialistesEnAttente.length === 0">
+          <div class="adm-empty" *ngIf="filteredSpecialistes.length === 0">
             <svg viewBox="0 0 24 24" fill="none" stroke="rgba(35,183,173,0.3)" stroke-width="1.5" width="40" height="40"><polyline points="20 6 9 17 4 12"/></svg>
             <p>Tous les spécialistes sont validés ✓</p>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ GROUPES ══════════ -->
+    <div class="adm-content" *ngIf="activeTab === 'groupes'">
+      <div class="adm-card">
+        <div class="adm-card__header">
+          <h3>Groupes de support</h3>
+          <span class="adm-badge adm-badge--teal">{{ groupes.length }} groupes</span>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr><th>#</th><th>Titre</th><th>Thème</th><th>Animateur</th><th>Membres</th><th>Capacité</th><th>Statut</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let g of filteredGroupes; let i = index">
+                <td style="color:var(--muted-text);font-size:12px">{{ (i+1).toString().padStart(2,'0') }}</td>
+                <td><strong>{{ g.titre }}</strong></td>
+                <td><span class="adm-type-pill">{{ g.theme }}</span></td>
+                <td style="font-size:13px">{{ g.animateurId?.prenom }} {{ g.animateurId?.nom }}</td>
+                <td>{{ g.membres?.length || 0 }}</td>
+                <td>{{ g.capacite_max || 20 }}</td>
+                <td>
+                  <span class="adm-status-dot" [ngClass]="g.actif ? 'active' : 'inactive'">
+                    {{ g.actif ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td>
+                  <button class="adm-action-btn" [ngClass]="g.actif ? 'adm-action-btn--ko' : 'adm-action-btn--ok'"
+                          (click)="toggleGroupe(g)">
+                    {{ g.actif ? 'Désactiver' : 'Activer' }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="adm-empty" *ngIf="filteredGroupes.length === 0"><p>Aucun groupe enregistré.</p></div>
         </div>
       </div>
     </div>
@@ -319,7 +361,7 @@
           <table class="adm-table">
             <thead><tr><th>#</th><th>Utilisateur</th><th>Date</th><th>État détecté</th><th>Statut</th></tr></thead>
             <tbody>
-              <tr *ngFor="let e of sosEvents; let i = index">
+              <tr *ngFor="let e of filteredSosEvents; let i = index">
                 <td style="color:var(--muted-text);font-size:12px">{{ (i+1).toString().padStart(2,'0') }}</td>
                 <td>
                   <div style="display:flex;align-items:center;gap:8px">
@@ -333,7 +375,7 @@
               </tr>
             </tbody>
           </table>
-          <div class="adm-empty" *ngIf="sosEvents.length === 0">
+          <div class="adm-empty" *ngIf="filteredSosEvents.length === 0">
             <p>Aucune alerte SOS ✓</p>
           </div>
         </div>

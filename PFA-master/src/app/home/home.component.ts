@@ -9,28 +9,46 @@ export class HomeComponent {
 
   therapyTypes = [
     {
-      title: 'Individuel',
-      subtitle: 'Pour moi-même',
+      title: 'Chat IA Ahna',
+      subtitle: 'Conversation · DASS-21 · PHQ-9 · GAD-7',
+      route: '/chatbot',
       photo: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=400&q=80',
       overlay: 'linear-gradient(135deg, rgba(35,183,173,0.55), rgba(13,110,104,0.4))'
     },
     {
-      title: 'Couple',
-      subtitle: 'Moi et mon partenaire',
-      photo: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=400&q=80',
+      title: 'Psychologues',
+      subtitle: 'Consultation · RDV · Dossier IA',
+      route: '/psychologues',
+      photo: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80',
       overlay: 'linear-gradient(135deg, rgba(99,102,241,0.55), rgba(139,92,246,0.4))'
     },
     {
-      title: 'Adolescent',
-      subtitle: 'Pour mon enfant',
-      photo: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=400&q=80',
+      title: 'Coaches de vie',
+      subtitle: 'Motivation · Carrière · Organisation',
+      route: '/coaches',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
       overlay: 'linear-gradient(135deg, rgba(245,158,11,0.55), rgba(249,115,22,0.4))'
     },
     {
-      title: 'Groupe',
-      subtitle: 'Soutien collectif',
+      title: 'Groupes de support',
+      subtitle: 'Anxiété · Dépression · Burn-out',
+      route: '/groupes',
       photo: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=400&q=80',
       overlay: 'linear-gradient(135deg, rgba(236,72,153,0.55), rgba(244,63,94,0.4))'
+    },
+    {
+      title: 'Activités bien-être',
+      subtitle: 'Yoga · Méditation · Art-thérapie',
+      route: '/activites',
+      photo: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=400&q=80',
+      overlay: 'linear-gradient(135deg, rgba(20,184,166,0.55), rgba(13,148,136,0.4))'
+    },
+    {
+      title: 'Événements',
+      subtitle: 'Conférences · Ateliers · Challenges',
+      route: '/evenements',
+      photo: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80',
+      overlay: 'linear-gradient(135deg, rgba(99,102,241,0.55), rgba(35,183,173,0.4))'
     }
   ];
 

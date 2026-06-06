@@ -1,0 +1,79 @@
+<div class="evt-page">
+
+  <div class="evt-hero">
+    <div class="evt-hero__content">
+      <span class="evt-hero__tag">Agenda · Communauté</span>
+      <h1>Événements bien-être</h1>
+      <p>Conférences, ateliers, méditations collectives et challenges — participez à des moments qui comptent pour votre santé mentale.</p>
+      <div class="evt-hero__stats">
+        <div><strong>{{ evenements.length }}</strong><span>événements</span></div>
+        <div class="evt-hero__sep"></div>
+        <div><strong>{{ gratuitCount }}</strong><span>gratuits</span></div>
+      </div>
+    </div>
+    <div class="evt-hero__search-wrap">
+      <div class="evt-hero__search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="filterList()" placeholder="Rechercher un événement…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="evt-filters">
+    <button class="evt-filter" *ngFor="let t of types"
+            [class.active]="selectedType === t.id"
+            (click)="selectType(t.id)">{{ t.label }}</button>
+  </div>
+
+  <div class="evt-loader" *ngIf="isLoading">
+    <div class="evt-spinner"></div>
+    <p>Chargement de l'agenda…</p>
+  </div>
+
+  <div class="evt-timeline" *ngIf="!isLoading">
+    <article class="evt-card" *ngFor="let e of filtered">
+      <div class="evt-card__date" [style.background]="e.couleur">
+        <span class="evt-card__day">{{ e.date | date:'dd' }}</span>
+        <span class="evt-card__month">{{ e.date | date:'MMM' }}</span>
+      </div>
+      <div class="evt-card__img">
+        <img [src]="e.photo" [alt]="e.titre" />
+      </div>
+      <div class="evt-card__body">
+        <div class="evt-card__top">
+          <span class="evt-card__type" [style.color]="e.couleur">{{ typeLabel(e.type) }}</span>
+          <span class="evt-card__badge" *ngIf="e.gratuit">Gratuit</span>
+        </div>
+        <h3>{{ e.titre }}</h3>
+        <p>{{ e.description }}</p>
+        <div class="evt-card__details">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            {{ formatDate(e.date) }} · {{ e.heure }}
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            {{ e.lieu }}
+          </span>
+          <span>{{ e.animateur }}</span>
+        </div>
+        <div class="evt-card__footer">
+          <span class="evt-card__places">{{ e.places }}/{{ e.maxPlaces }} inscrits</span>
+          <button class="evt-card__btn" [style.background]="e.couleur" (click)="inscrire(e)"
+                  [disabled]="e.places >= e.maxPlaces">
+            {{ inscritId === e.id ? '✓ Inscrit' : (e.places >= e.maxPlaces ? 'Complet' : 'S\'inscrire') }}
+          </button>
+        </div>
+      </div>
+    </article>
+    <div class="evt-empty" *ngIf="filtered.length === 0">
+      <p>Aucun événement ne correspond à votre recherche.</p>
+    </div>
+  </div>
+</div>

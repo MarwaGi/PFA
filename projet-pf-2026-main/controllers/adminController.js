@@ -200,6 +200,53 @@ exports.toggleUserStatus = async (req, res, next) => {
  * @desc    Récupérer tous les événements SOS
  * @access  Private (admin)
  */
+/**
+ * @route   GET /api/admin/groupes
+ * @desc    Lister tous les groupes de support (admin)
+ * @access  Private (admin)
+ */
+exports.getGroupes = async (req, res, next) => {
+  try {
+    const groupes = await Groupe.find()
+      .populate('animateurId', 'nom prenom email')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: groupes.length,
+      groupes,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @route   PUT /api/admin/groupes/:id/toggle
+ * @desc    Activer / désactiver un groupe
+ * @access  Private (admin)
+ */
+exports.toggleGroupe = async (req, res, next) => {
+  try {
+    const groupe = await Groupe.findById(req.params.id);
+
+    if (!groupe) {
+      return next(createError('Groupe introuvable.', 404));
+    }
+
+    groupe.actif = !groupe.actif;
+    await groupe.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Groupe ${groupe.actif ? 'activé' : 'désactivé'}.`,
+      groupe,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 exports.getSosEvents = async (req, res, next) => {
   try {
     const sosSessions = await SessionChat.find({

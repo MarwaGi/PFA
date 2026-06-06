@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { SpecialisteService } from '../services/specialiste.service';
 import { RdvService } from '../services/rdv.service';
+import { BienetreService, OrientationRow } from '../services/bienetre.service';
 
 @Component({
   selector: 'app-coaches',
@@ -19,18 +20,24 @@ export class CoachesComponent implements OnInit {
   rdvMotif = '';
   rdvLoading = false;
   rdvSuccess = false;
+  searchQuery = '';
+  filtered: any[] = [];
+  orientationGuide: OrientationRow[] = [];
 
   constructor(
     private specialisteService: SpecialisteService,
     private rdvService: RdvService,
-    private router: Router
+    private router: Router,
+    private bienetreService: BienetreService
   ) {}
 
   ngOnInit(): void {
+    this.orientationGuide = this.bienetreService.orientationGuide.filter(o => o.orientation === 'Coach de vie');
     this.specialisteService.getAll('coach').subscribe({
       next: (res) => {
         const data = res.specialistes || res.data || res || [];
         this.coaches = data.map((s: any) => this.mapCoach(s));
+        this.filtered = [...this.coaches];
         this.isLoading = false;
       },
       error: () => {
@@ -92,6 +99,13 @@ export class CoachesComponent implements OnInit {
     this.rdvMotif = '';
     this.rdvSuccess = false;
     this.showRdv = true;
+  }
+
+  filterList(): void {
+    const q = this.searchQuery.trim().toLowerCase();
+    this.filtered = !q ? [...this.coaches] : this.coaches.filter(c =>
+      `${c.nom} ${c.specialite} ${c.bio} ${(c.domaines || []).join(' ')}`.toLowerCase().includes(q)
+    );
   }
 
   confirmRdv(): void {

@@ -28,6 +28,16 @@
     </div>
   </div>
 
+  <!-- Dossier IA transférable -->
+  <div class="psy-transfer">
+    <div class="psy-transfer__icon">🤖</div>
+    <div>
+      <strong>Dossier transféré depuis Ahna IA</strong>
+      <p>Après une session chatbot, votre résumé (DASS-21, PHQ-9, GAD-7) peut être partagé avec le psychologue lors de la consultation.</p>
+    </div>
+    <a routerLink="/chatbot" class="psy-transfer__btn">Voir mon résumé IA</a>
+  </div>
+
   <!-- ── Filtres ── -->
   <div class="psy-filters">
     <button class="psy-filter-btn" [class.active]="filterDispo" (click)="toggleDispo()">

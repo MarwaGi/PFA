@@ -86,9 +86,9 @@
   ══════════════════════════════════════ -->
   <section class="bh-types-section">
     <div class="bh-container">
-      <p class="bh-section-label">Choisissez votre parcours</p>
+      <p class="bh-section-label">Écosystème Ahna Maak</p>
       <div class="bh-types-grid">
-        <a routerLink="/get-started" class="bh-type-pill" *ngFor="let item of therapyTypes">
+        <a [routerLink]="item.route" class="bh-type-pill" *ngFor="let item of therapyTypes">
           <div class="bh-type-pill__img">
             <img [src]="item.photo" [alt]="item.title" />
             <div class="bh-type-pill__img-overlay" [style.background]="item.overlay"></div>

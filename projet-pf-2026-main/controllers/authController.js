@@ -20,6 +20,9 @@ exports.register = async (req, res, next) => {
   try {
     const { nom, prenom, email, password, role } = req.body;
 
+    const allowedRoles = ['utilisateur', 'psychologue', 'coach', 'animateur'];
+    const safeRole = allowedRoles.includes(role) ? role : 'utilisateur';
+
     // Vérifier si l'email existe déjà
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -32,7 +35,7 @@ exports.register = async (req, res, next) => {
       prenom,
       email,
       password,
-      role: role || 'utilisateur',
+      role: safeRole,
     });
 
     const token = generateToken(user._id);

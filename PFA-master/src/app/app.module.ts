@@ -26,6 +26,8 @@ import { AdminComponent } from './admin/admin.component';
 import { SosComponent } from './sos/sos.component';
 import { SpecialisteProfilComponent } from './specialiste-profil/specialiste-profil.component';
 import { SpecialisteDashboardComponent } from './specialiste-dashboard/specialiste-dashboard.component';
+import { ActivitesComponent } from './activites/activites.component';
+import { EvenementsComponent } from './evenements/evenements.component';
 import { ShellComponent } from './shared/shell/shell.component';
 
 // Auth
@@ -53,7 +55,9 @@ import { AuthInterceptor } from './auth/auth.interceptor';
     SosComponent,
     SpecialisteProfilComponent,
     SpecialisteDashboardComponent,
-    ShellComponent
+    ShellComponent,
+    ActivitesComponent,
+    EvenementsComponent
   ],
   imports: [
     BrowserModule,

@@ -8,6 +8,8 @@ const {
   getUsers,
   toggleUserStatus,
   getSosEvents,
+  getGroupes,
+  toggleGroupe,
 } = require('../controllers/adminController');
 const { protect, authorize } = require('../middleware/auth');
 
@@ -34,5 +36,11 @@ router.put('/specialistes/:id/suspendre', suspendreProfil);
 
 // GET /api/admin/sos-events — événements SOS
 router.get('/sos-events', getSosEvents);
+
+// GET /api/admin/groupes — gestion des groupes
+router.get('/groupes', getGroupes);
+
+// PUT /api/admin/groupes/:id/toggle — activer/désactiver un groupe
+router.put('/groupes/:id/toggle', toggleGroupe);
 
 module.exports = router;

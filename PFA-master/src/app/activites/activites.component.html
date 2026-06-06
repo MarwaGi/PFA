@@ -1,0 +1,71 @@
+<div class="act-page">
+
+  <div class="act-hero">
+    <div class="act-hero__content">
+      <span class="act-hero__tag">Valeur ajoutée · Bien-être</span>
+      <h1>Activités bien-être</h1>
+      <p>Relaxation, mouvement, créativité et développement personnel — des activités guidées pour nourrir votre équilibre au quotidien.</p>
+      <div class="act-hero__search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="filterList()"
+               placeholder="Rechercher une activité…" />
+      </div>
+    </div>
+    <div class="act-hero__illus">
+      <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80" alt="Activités bien-être" />
+      <div class="act-hero__illus-overlay"></div>
+    </div>
+  </div>
+
+  <div class="act-categories">
+    <button class="act-cat" *ngFor="let c of categories"
+            [class.active]="selectedCategorie === c.id"
+            (click)="selectCategorie(c.id)">
+      <span>{{ c.emoji }}</span> {{ c.label }}
+    </button>
+  </div>
+
+  <div class="act-loader" *ngIf="isLoading">
+    <div class="act-spinner"></div>
+    <p>Chargement des activités…</p>
+  </div>
+
+  <div class="act-grid" *ngIf="!isLoading">
+    <article class="act-card" *ngFor="let a of filtered">
+      <div class="act-card__img">
+        <img [src]="a.photo" [alt]="a.titre" />
+        <div class="act-card__img-overlay" [style.background]="'linear-gradient(180deg, transparent 40%, ' + a.couleur + 'dd 100%)'"></div>
+        <span class="act-card__emoji">{{ a.emoji }}</span>
+        <span class="act-card__format">{{ a.format }}</span>
+      </div>
+      <div class="act-card__body">
+        <div class="act-card__tags">
+          <span *ngFor="let t of a.tags" [style.borderColor]="a.couleur" [style.color]="a.couleur">{{ t }}</span>
+        </div>
+        <h3>{{ a.titre }}</h3>
+        <p>{{ a.description }}</p>
+        <div class="act-card__meta">
+          <span><strong>{{ a.duree }}</strong> · {{ a.niveau }}</span>
+          <span>{{ formatDate(a.date) }}</span>
+        </div>
+        <div class="act-card__animateur">
+          <div class="act-card__avatar" [style.background]="a.couleur">{{ a.animateur[0] }}</div>
+          <span>{{ a.animateur }}</span>
+        </div>
+        <div class="act-card__progress">
+          <div class="act-card__bar"><div [style.width.%]="(a.places / a.maxPlaces) * 100" [style.background]="a.couleur"></div></div>
+          <span>{{ a.places }}/{{ a.maxPlaces }} places</span>
+        </div>
+        <button class="act-card__btn" [style.background]="a.couleur" (click)="inscrire(a)"
+                [disabled]="a.places >= a.maxPlaces">
+          {{ inscritId === a.id ? '✓ Inscription confirmée' : (a.places >= a.maxPlaces ? 'Complet' : 'Rejoindre l\'activité') }}
+        </button>
+      </div>
+    </article>
+    <div class="act-empty" *ngIf="filtered.length === 0">
+      <p>Aucune activité ne correspond à votre recherche.</p>
+    </div>
+  </div>
+</div>

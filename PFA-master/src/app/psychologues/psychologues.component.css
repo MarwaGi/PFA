@@ -537,3 +537,17 @@
   .psy-hero__imgs { display: none; }
   .psy-filters, .psy-grid { padding: 0 1rem; }
 }
+
+.psy-transfer {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  margin: 0 1.5rem 1.5rem; padding: 1rem 1.25rem;
+  border-radius: 14px; background: rgba(35,183,173,0.06);
+  border: 1px solid rgba(35,183,173,0.18);
+}
+.psy-transfer__icon { font-size: 1.5rem; }
+.psy-transfer strong { display: block; font-size: 0.9rem; margin-bottom: 0.2rem; }
+.psy-transfer p { margin: 0; font-size: 0.8rem; color: var(--muted-text); max-width: 520px; }
+.psy-transfer__btn {
+  margin-left: auto; padding: 0.5rem 1rem; border-radius: 10px;
+  background: #23b7ad; color: white; font-size: 0.78rem; font-weight: 700; text-decoration: none;
+}

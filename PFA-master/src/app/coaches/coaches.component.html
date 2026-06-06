@@ -1,28 +1,56 @@
-<div class="coaches-page">
+<div class="coach-page">
 
-  <div class="coaches-header">
-    <div>
+  <div class="coach-hero">
+    <div class="coach-hero__content">
+      <span class="coach-hero__tag">Développement personnel</span>
       <h1>Coaches de vie</h1>
-      <p>Des experts pour vous accompagner dans votre développement personnel</p>
+      <p>Motivation, organisation, carrière et objectifs personnels — un rôle distinct du suivi clinique assuré par les psychologues.</p>
+      <div class="coach-hero__search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="filterList()" placeholder="Rechercher un coach…" />
+      </div>
+    </div>
+    <div class="coach-hero__badge">
+      <strong>{{ filtered.length }}</strong>
+      <span>coaches disponibles</span>
     </div>
   </div>
 
-  <!-- Loader -->
-  <div style="text-align:center;padding:60px 0" *ngIf="isLoading">
-    <div class="spinner"></div>
-    <p style="color:#64748b;margin-top:12px">Chargement des coaches…</p>
+  <!-- Guide d'orientation Option B -->
+  <div class="coach-orientation">
+    <div class="coach-orientation__head">
+      <h2>Quand consulter un coach ?</h2>
+      <p>L'IA Ahna vous oriente selon votre situation. Les cas cliniques relèvent du psychologue.</p>
+    </div>
+    <div class="coach-orientation__grid">
+      <div class="coach-orientation__col coach-orientation__col--psy">
+        <h3>→ Psychologue</h3>
+        <span>Anxiété sévère</span><span>Dépression</span><span>Burn-out</span>
+        <a routerLink="/psychologues">Voir les psychologues</a>
+      </div>
+      <div class="coach-orientation__col coach-orientation__col--coach">
+        <h3>→ Coach de vie</h3>
+        <span *ngFor="let o of orientationGuide">{{ o.situation }}</span>
+      </div>
+    </div>
   </div>
-  <div style="text-align:center;color:#ef4444;padding:24px" *ngIf="errorMsg">{{ errorMsg }}</div>
 
-  <div class="coaches-grid" *ngIf="!isLoading">
-    <article class="coach-card" *ngFor="let c of coaches">
+  <div class="coach-loader" *ngIf="isLoading">
+    <div class="coach-spinner"></div>
+    <p>Chargement des coaches…</p>
+  </div>
+  <div class="coach-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+  <div class="coach-grid" *ngIf="!isLoading">
+    <article class="coach-card" *ngFor="let c of filtered">
       <div class="coach-card__img">
         <img [src]="c.photo" [alt]="c.nom" />
         <span class="coach-card__badge" [class.available]="c.disponible">
           {{ c.disponible ? 'Disponible' : 'Indisponible' }}
         </span>
       </div>
-
       <div class="coach-card__body">
         <div class="coach-card__top">
           <div>
@@ -37,60 +65,32 @@
             <span>({{ c.avis }})</span>
           </div>
         </div>
-
         <p class="coach-card__bio">{{ c.bio }}</p>
-
         <div class="coach-card__domaines">
           <span *ngFor="let d of c.domaines">{{ d }}</span>
         </div>
-
         <div class="coach-card__stats">
-          <div class="coach-card__stat">
-            <strong>{{ c.seances }}</strong>
-            <span>séances</span>
-          </div>
-          <div class="coach-card__stat">
-            <strong>{{ c.experience }}</strong>
-            <span>expérience</span>
-          </div>
-          <div class="coach-card__stat">
-            <strong>{{ c.tarif }} DT</strong>
-            <span>/ séance</span>
-          </div>
+          <div class="coach-card__stat"><strong>{{ c.seances }}</strong><span>séances</span></div>
+          <div class="coach-card__stat"><strong>{{ c.experience }}</strong><span>expérience</span></div>
+          <div class="coach-card__stat"><strong>{{ c.tarif }} DT</strong><span>/ séance</span></div>
         </div>
-
         <div class="coach-card__next">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
             <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
           </svg>
           Prochain créneau : {{ c.prochainRdv }}
         </div>
-
         <div class="coach-card__actions">
-          <button class="coach-btn coach-btn--chat" (click)="openChat(c)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
-            Chat
-          </button>
-          <button class="coach-btn coach-btn--video" (click)="openVideo(c)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-            </svg>
-            Vidéo
-          </button>
-          <button class="coach-btn coach-btn--rdv" (click)="openRdv(c)">
-            Réserver une séance
-          </button>
+          <button class="coach-btn coach-btn--chat" (click)="openChat(c)">Chat</button>
+          <button class="coach-btn coach-btn--video" (click)="openVideo(c)">Vidéo</button>
+          <button class="coach-btn coach-btn--rdv" (click)="openRdv(c)">Réserver</button>
         </div>
       </div>
     </article>
-
-    <div style="text-align:center;color:#94a3b8;padding:60px 0" *ngIf="coaches.length === 0 && !isLoading">
-      <p>Aucun coach disponible pour le moment.</p>
+    <div class="coach-empty" *ngIf="filtered.length === 0 && !isLoading">
+      <p>Aucun coach ne correspond à votre recherche.</p>
     </div>
   </div>
-
 </div>
 
 <!-- Modal RDV Coach -->
@@ -108,14 +108,9 @@
           <span>{{ selectedCoach.specialite }}</span>
         </div>
       </div>
-
       <div class="rdv-success" *ngIf="rdvSuccess">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.5" width="32" height="32">
-          <polyline points="20 6 9 17 4 12"/>
-        </svg>
         <p>Séance réservée avec succès !</p>
       </div>
-
       <div *ngIf="!rdvSuccess">
         <div class="form-field" style="margin-bottom:12px">
           <label>Date et heure</label>

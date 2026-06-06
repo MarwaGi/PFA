@@ -1,19 +1,39 @@
-import { Component, HostListener } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { AdminService } from '../../services/admin.service';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
   mobileMenuOpen = false;
   isDarkMode = false;
   showServicesMenu = false;
-  showProfileMenu = false;
+  showUserMenu = false;
+  currentRoute = '';
+  adminSearchQuery = '';
 
-  constructor(public authService: AuthService, private router: Router) {}
+  private monEspaceRoutes = ['/dashboard', '/historique', '/profil', '/formulaire'];
+
+  constructor(
+    public authService: AuthService,
+    private router: Router,
+    private adminService: AdminService
+  ) {}
+
+  ngOnInit(): void {
+    this.currentRoute = this.router.url;
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd)
+    ).subscribe((e: any) => {
+      this.currentRoute = e.urlAfterRedirects;
+      this.closeMenus();
+    });
+  }
 
   get isAuthenticated(): boolean { return this.authService.isAuthenticated; }
   get userName(): string { return this.authService.currentUser?.prenom || ''; }
@@ -30,6 +50,11 @@ export class HeaderComponent {
   get isSpecialiste(): boolean { return ['psychologue', 'coach', 'animateur'].includes(this.userRole); }
   get isAdmin(): boolean { return this.userRole === 'admin'; }
 
+  get isMonEspaceActive(): boolean {
+    const route = this.currentRoute.split('?')[0];
+    return this.monEspaceRoutes.some(r => route.startsWith(r));
+  }
+
   toggleMobileMenu(): void { this.mobileMenuOpen = !this.mobileMenuOpen; }
 
   toggleDarkMode(): void {
@@ -39,20 +64,32 @@ export class HeaderComponent {
 
   toggleServices(): void {
     this.showServicesMenu = !this.showServicesMenu;
-    this.showProfileMenu = false;
+    this.showUserMenu = false;
   }
 
-  toggleProfile(): void {
-    this.showProfileMenu = !this.showProfileMenu;
+  toggleUserMenu(): void {
+    this.showUserMenu = !this.showUserMenu;
     this.showServicesMenu = false;
+  }
+
+  closeMenus(): void {
+    this.showServicesMenu = false;
+    this.showUserMenu = false;
+  }
+
+  goToMonEspace(): void {
+    this.navigate('/dashboard');
+  }
+
+  onAdminSearchChange(query: string): void {
+    this.adminService.setSearchQuery(query);
   }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(e: MouseEvent): void {
     const target = e.target as HTMLElement;
     if (!target.closest('.nav-dropdown')) {
-      this.showServicesMenu = false;
-      this.showProfileMenu = false;
+      this.closeMenus();
     }
   }
 
@@ -60,13 +97,12 @@ export class HeaderComponent {
     this.authService.logout();
     this.router.navigate(['/login']);
     this.mobileMenuOpen = false;
-    this.showProfileMenu = false;
+    this.closeMenus();
   }
 
   navigate(path: string): void {
     this.router.navigate([path]);
-    this.showServicesMenu = false;
-    this.showProfileMenu = false;
+    this.closeMenus();
     this.mobileMenuOpen = false;
   }
 }

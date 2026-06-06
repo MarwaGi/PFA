@@ -1,19 +1,23 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AdminService } from '../services/admin.service';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
-export class AdminComponent implements OnInit {
+export class AdminComponent implements OnInit, OnDestroy {
   stats: any = null;
   users: any[] = [];
   specialistesEnAttente: any[] = [];
   sosEvents: any[] = [];
   isLoading = true;
-  activeTab: 'stats' | 'users' | 'specialistes' | 'sos' = 'stats';
+  activeTab: 'stats' | 'users' | 'specialistes' | 'groupes' | 'sos' = 'stats';
+  groupes: any[] = [];
+  searchQuery = '';
+  private searchSub?: Subscription;
 
   constructor(
     private adminService: AdminService,
@@ -21,11 +25,18 @@ export class AdminComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Lire le tab depuis les queryParams (liens sidebar)
     this.route.queryParams.subscribe(params => {
       if (params['tab']) this.activeTab = params['tab'] as any;
     });
+    this.searchSub = this.adminService.searchQuery$.subscribe(q => {
+      this.searchQuery = q;
+    });
     this.loadAll();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSub?.unsubscribe();
+    this.adminService.setSearchQuery('');
   }
 
   loadAll(): void {
@@ -50,6 +61,17 @@ export class AdminComponent implements OnInit {
     this.adminService.getSosEvents().subscribe({
       next: (res) => { this.sosEvents = res.sosSessions || res.events || res.data || []; },
       error: () => {}
+    });
+
+    this.adminService.getGroupes().subscribe({
+      next: (res) => { this.groupes = res.groupes || res.data || []; },
+      error: () => {}
+    });
+  }
+
+  toggleGroupe(g: any): void {
+    this.adminService.toggleGroupe(g._id || g.id).subscribe({
+      next: () => { g.actif = !g.actif; }
     });
   }
 
@@ -82,5 +104,35 @@ export class AdminComponent implements OnInit {
 
   getTotalScores(): number {
     return this.stats?.scoreDistribution?.reduce((a: number, s: any) => a + (s.count || 0), 0) || 1;
+  }
+
+  get filteredUsers(): any[] {
+    return this.filterList(this.users, u =>
+      `${u.prenom} ${u.nom} ${u.email} ${u.role}`.toLowerCase()
+    );
+  }
+
+  get filteredSpecialistes(): any[] {
+    return this.filterList(this.specialistesEnAttente, s =>
+      `${s.userId?.prenom} ${s.userId?.nom} ${s.userId?.email} ${s.specialite} ${s.type}`.toLowerCase()
+    );
+  }
+
+  get filteredGroupes(): any[] {
+    return this.filterList(this.groupes, g =>
+      `${g.titre} ${g.theme} ${g.animateurId?.prenom} ${g.animateurId?.nom}`.toLowerCase()
+    );
+  }
+
+  get filteredSosEvents(): any[] {
+    return this.filterList(this.sosEvents, e =>
+      `${e.userId?.prenom} ${e.userId?.nom} ${e.etat_detecte}`.toLowerCase()
+    );
+  }
+
+  private filterList<T>(items: T[], toText: (item: T) => string): T[] {
+    const q = this.searchQuery.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(item => toText(item).includes(q));
   }
 }

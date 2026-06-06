@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RdvService } from '../services/rdv.service';
+import { GroupeService } from '../services/groupe.service';
 import { AuthService } from '../auth/auth.service';
 
 @Component({
@@ -10,43 +11,37 @@ import { AuthService } from '../auth/auth.service';
 })
 export class SpecialisteDashboardComponent implements OnInit {
   rdvs: any[] = [];
+  groupes: any[] = [];
   isLoading = true;
-
-  // Onglets temporels (comme dans le screenshot)
   activeTab: 'precedents' | 'aujourdhui' | 'demain' = 'aujourdhui';
+  proView = 'rdv';
+  searchQuery = '';
 
   selectedRdv: any = null;
+  selectedGroupe: any = null;
   dossier: any = null;
   dossierLoading = false;
   notes = '';
   savingNotes = false;
   actionLoading: string | null = null;
-
-  // Activités récentes
   recentActivities: any[] = [];
-
-  // Sidebar nav
-  activeNav = 'dashboard';
-
-  navItems = [
-    { key: 'dashboard', label: 'Tableau de bord', icon: 'grid' },
-    { key: 'calendar',  label: 'Calendrier',      icon: 'calendar' },
-    { key: 'patients',  label: 'Patients',         icon: 'users' },
-    { key: 'notes',     label: 'Notes',            icon: 'file' },
-    { key: 'profil',    label: 'Mon profil',       icon: 'settings', route: '/mon-profil-specialiste' },
-  ];
 
   constructor(
     private rdvService: RdvService,
+    private groupeService: GroupeService,
     public authService: AuthService,
+    private route: ActivatedRoute,
     public router: Router
   ) {}
 
   ngOnInit(): void {
-    this.loadRdvs();
+    this.route.queryParams.subscribe(params => {
+      this.proView = params['view'] || (this.userRole === 'animateur' ? 'groupes' : 'rdv');
+    });
+    this.loadData();
   }
 
-  loadRdvs(): void {
+  loadData(): void {
     this.isLoading = true;
     this.rdvService.getRdvSpecialiste().subscribe({
       next: (res) => {
@@ -56,57 +51,89 @@ export class SpecialisteDashboardComponent implements OnInit {
       },
       error: () => { this.isLoading = false; }
     });
+    if (this.userRole === 'animateur') {
+      this.groupeService.getGroupes().subscribe({
+        next: (res) => {
+          const all = res.groupes || res.data || [];
+          const uid = this.authService.currentUser?._id;
+          this.groupes = uid
+            ? all.filter((g: any) => (g.animateurId?._id || g.animateurId) === uid)
+            : all.slice(0, 4);
+        }
+      });
+    }
   }
 
   private buildActivities(): void {
-    this.recentActivities = this.rdvs
-      .slice(0, 8)
-      .map(r => ({
-        time: new Date(r.createdAt || r.date_rdv).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-        date: new Date(r.createdAt || r.date_rdv).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
-        action: r.status === 'EN_ATTENTE' ? 'Nouvelle demande de RDV' : `RDV ${this.getStatusLabel(r.status).toLowerCase()}`,
-        patient: this.getNomPatient(r),
-        rdvDate: this.formatHeure(r.date_rdv),
-        status: r.status,
-      }));
+    this.recentActivities = this.rdvs.slice(0, 8).map(r => ({
+      time: new Date(r.createdAt || r.date_rdv).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      action: r.status === 'EN_ATTENTE' ? 'Nouvelle demande' : `RDV ${this.getStatusLabel(r.status).toLowerCase()}`,
+      patient: this.getNomPatient(r),
+    }));
   }
 
-  // ── Filtres temporels ──
   get rdvsPrecedents(): any[] {
     const now = new Date();
     return this.rdvs.filter(r => new Date(r.date_rdv) < now && r.status !== 'ANNULE');
   }
-
   get rdvsAujourdhui(): any[] {
     const today = new Date();
-    return this.rdvs.filter(r => {
-      const d = new Date(r.date_rdv);
-      return d.toDateString() === today.toDateString();
-    });
+    return this.rdvs.filter(r => new Date(r.date_rdv).toDateString() === today.toDateString());
   }
-
   get rdvsDemain(): any[] {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return this.rdvs.filter(r => {
-      const d = new Date(r.date_rdv);
-      return d.toDateString() === tomorrow.toDateString();
-    });
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    return this.rdvs.filter(r => new Date(r.date_rdv).toDateString() === tomorrow.toDateString());
+  }
+  get filteredRdvs(): any[] {
+    let list: any[];
+    switch (this.activeTab) {
+      case 'precedents': list = this.rdvsPrecedents; break;
+      case 'demain': list = this.rdvsDemain; break;
+      default: list = this.rdvsAujourdhui;
+    }
+    const q = this.searchQuery.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(r => this.getNomPatient(r).toLowerCase().includes(q) || (r.motif || '').toLowerCase().includes(q));
   }
 
-  get filteredRdvs(): any[] {
-    switch (this.activeTab) {
-      case 'precedents': return this.rdvsPrecedents;
-      case 'demain':     return this.rdvsDemain;
-      default:           return this.rdvsAujourdhui;
-    }
+  get kpiPending(): number { return this.rdvs.filter(r => r.status === 'EN_ATTENTE').length; }
+  get kpiToday(): number { return this.rdvsAujourdhui.length; }
+  get kpiDone(): number { return this.rdvs.filter(r => r.status === 'TERMINE').length; }
+  get kpiPatients(): number {
+    return new Set(this.rdvs.map(r => r.userId?._id || r.userId)).size;
+  }
+
+  get spaceTitle(): string {
+    if (this.userRole === 'psychologue') return 'Espace Clinique';
+    if (this.userRole === 'coach') return 'Espace Coach';
+    if (this.userRole === 'animateur') return 'Espace Groupes';
+    return 'Tableau de bord Pro';
+  }
+
+  get spaceSubtitle(): string {
+    if (this.userRole === 'psychologue') return 'Consultations, dossiers IA et suivi patient';
+    if (this.userRole === 'coach') return 'Séances, objectifs et développement personnel';
+    if (this.userRole === 'animateur') return 'Animation et modération des groupes de support';
+    return 'Gérez votre activité professionnelle';
+  }
+
+  get showRdvPanel(): boolean {
+    return this.userRole !== 'animateur' || this.proView !== 'groupes';
+  }
+
+  get showGroupesPanel(): boolean {
+    return this.userRole === 'animateur' && this.proView === 'groupes';
+  }
+
+  get showDossiersView(): boolean {
+    return this.userRole === 'psychologue' && this.proView === 'dossiers';
   }
 
   openRdv(rdv: any): void {
     this.selectedRdv = rdv;
+    this.selectedGroupe = null;
     this.notes = rdv.notes_specialiste || '';
     this.dossier = null;
-
     if (rdv.status === 'CONFIRME' || rdv.status === 'TERMINE') {
       this.dossierLoading = true;
       this.rdvService.getDossier(rdv._id).subscribe({
@@ -116,6 +143,11 @@ export class SpecialisteDashboardComponent implements OnInit {
     }
   }
 
+  openGroupe(g: any): void {
+    this.selectedGroupe = g;
+    this.selectedRdv = null;
+  }
+
   confirmer(rdv: any, event?: Event): void {
     event?.stopPropagation();
     this.actionLoading = rdv._id;
@@ -123,10 +155,7 @@ export class SpecialisteDashboardComponent implements OnInit {
       next: () => {
         rdv.status = 'CONFIRME';
         this.actionLoading = null;
-        if (this.selectedRdv?._id === rdv._id) {
-          this.selectedRdv.status = 'CONFIRME';
-          this.openRdv(this.selectedRdv);
-        }
+        if (this.selectedRdv?._id === rdv._id) this.openRdv(this.selectedRdv);
         this.buildActivities();
       },
       error: () => { this.actionLoading = null; }
@@ -162,70 +191,41 @@ export class SpecialisteDashboardComponent implements OnInit {
     });
   }
 
-  navTo(item: any): void {
-    this.activeNav = item.key;
-    if (item.route) this.router.navigate([item.route]);
-  }
-
-  logout(): void { this.authService.logout(); }
-
-  // ── Helpers ──
   getNomPatient(rdv: any): string {
     const u = rdv.userId;
     if (!u) return 'Patient';
     return `${u.prenom || ''} ${u.nom || ''}`.trim() || 'Patient';
   }
-
   getInitiales(nom: string): string {
     return nom.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   }
-
   formatHeure(d: string): string {
-    if (!d) return '';
-    return new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return d ? new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
   }
-
   formatDate(d: string): string {
-    if (!d) return '';
-    return new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return d ? new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   }
-
-  formatDateShort(d: string): string {
-    if (!d) return '';
-    return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
-  getHeureDebut(d: string): string { return this.formatHeure(d); }
-
   getHeureFin(d: string): string {
     if (!d) return '';
-    const date = new Date(d);
-    date.setHours(date.getHours() + 1);
+    const date = new Date(d); date.setHours(date.getHours() + 1);
     return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
-
   getStatusLabel(s: string): string {
-    const map: Record<string, string> = {
-      EN_ATTENTE: 'En attente', CONFIRME: 'Confirmé',
-      ANNULE: 'Annulé', TERMINE: 'Terminé',
-    };
-    return map[s] || s;
+    return { EN_ATTENTE: 'En attente', CONFIRME: 'Confirmé', ANNULE: 'Annulé', TERMINE: 'Terminé' }[s] || s;
   }
-
   getStatusClass(s: string): string {
-    const map: Record<string, string> = {
-      EN_ATTENTE: 'status-pending', CONFIRME: 'status-confirmed',
-      ANNULE: 'status-cancelled', TERMINE: 'status-done',
-    };
-    return map[s] || '';
+    return { EN_ATTENTE: 'status-pending', CONFIRME: 'status-confirmed', ANNULE: 'status-cancelled', TERMINE: 'status-done' }[s] || '';
   }
-
   get userName(): string {
     const u = this.authService.currentUser;
     return u ? `${u.prenom} ${u.nom}` : 'Spécialiste';
   }
+  get userRole(): string { return this.authService.currentUser?.role || 'spécialiste'; }
+  get todayLabel(): string {
+    return new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
 
-  get userRole(): string {
-    return this.authService.currentUser?.role || 'spécialiste';
+  get dossiersRdvs(): any[] {
+    return this.rdvs.filter(x => x.status === 'CONFIRME' || x.status === 'TERMINE');
   }
 }

@@ -24,25 +24,6 @@
       <div class="chat-sidebar__score-desc">{{ scoreDesc }}</div>
     </div>
 
-    <!-- Orientation suggérée -->
-    <div class="chat-sidebar__orientation" *ngIf="orientation">
-      <p class="chat-sidebar__orientation-label">Orientation suggérée</p>
-      <a [routerLink]="orientation.route" class="chat-sidebar__orientation-card">
-        <div class="chat-sidebar__orientation-icon" [style.background]="orientation.color">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path [attr.d]="orientation.icon"/>
-          </svg>
-        </div>
-        <div>
-          <strong>{{ orientation.label }}</strong>
-          <span>Voir les disponibles</span>
-        </div>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-        </svg>
-      </a>
-    </div>
-
     <!-- Historique sessions -->
     <div class="chat-sidebar__history">
       <p class="chat-sidebar__history-label">Sessions récentes</p>
@@ -90,6 +71,35 @@
         </svg>
         Nouvelle session
       </button>
+    </div>
+
+    <!-- Modes du module IA -->
+    <div class="chat-modes">
+      <button class="chat-mode" *ngFor="let m of modes"
+              [class.active]="activeMode === m.id"
+              (click)="setMode(m.id)">
+        <span>{{ m.icon }}</span> {{ m.label }}
+      </button>
+    </div>
+
+    <!-- Résumé automatique -->
+    <div class="chat-summary" *ngIf="sessionSummary">
+      <div class="chat-summary__head">
+        <strong>Résumé de session</strong>
+        <span>Transférable au psychologue</span>
+      </div>
+      <pre>{{ sessionSummary }}</pre>
+      <a routerLink="/psychologues" class="chat-summary__link">Transférer via consultation →</a>
+    </div>
+
+    <!-- Orientation suggérée -->
+    <div class="chat-orientation-banner" *ngIf="orientation">
+      <div class="chat-orientation-banner__icon" [style.background]="orientation.color">→</div>
+      <div>
+        <strong>Orientation : {{ orientation.label }}</strong>
+        <p>Je pense qu'un accompagnement professionnel pourrait vous être utile.</p>
+      </div>
+      <a [routerLink]="orientation.route" class="chat-orientation-banner__btn">Voir</a>
     </div>
 
     <!-- Messages -->
@@ -153,6 +163,24 @@
     </div>
 
   </main>
+</div>
+
+<!-- Modal évaluation -->
+<div class="chat-assessment" *ngIf="showAssessment" (click)="closeAssessment()">
+  <div class="chat-assessment__card" (click)="$event.stopPropagation()">
+    <div class="chat-assessment__head">
+      <h3>{{ assessmentTitle }}</h3>
+      <button (click)="closeAssessment()">✕</button>
+    </div>
+    <div class="chat-assessment__progress">
+      Question {{ assessmentStep + 1 }} / {{ assessmentQuestions.length }}
+    </div>
+    <p class="chat-assessment__q">{{ assessmentQuestions[assessmentStep]?.text }}</p>
+    <div class="chat-assessment__opts">
+      <button *ngFor="let opt of assessmentQuestions[assessmentStep]?.options; let i = index"
+              (click)="answerAssessment(i)">{{ opt }}</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modal SOS -->

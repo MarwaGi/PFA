@@ -106,4 +106,20 @@ export class SpecialisteProfilComponent implements OnInit {
       }
     });
   }
+
+  get roleLabel(): string {
+    const r = this.authService.currentUser?.role;
+    if (r === 'psychologue') return 'psychologue';
+    if (r === 'coach') return 'coach';
+    if (r === 'animateur') return 'animateur';
+    return 'professionnel';
+  }
+
+  get roleDescription(): string {
+    const r = this.authService.currentUser?.role;
+    if (r === 'psychologue') return 'Profil clinique visible aux patients — consultations et dossiers IA';
+    if (r === 'coach') return 'Profil coaching — séances de développement personnel';
+    if (r === 'animateur') return 'Profil animateur — groupes de support et modération';
+    return 'Complétez votre profil pour être visible sur la plateforme';
+  }
 }

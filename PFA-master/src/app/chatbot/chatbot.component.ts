@@ -30,6 +30,21 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
   showSOS = false;
   currentScore = 'LOW';
   activeSessionId = 1;
+  activeMode: 'libre' | 'dass21' | 'phq9' | 'gad7' | 'resume' = 'libre';
+  showAssessment = false;
+  assessmentTitle = '';
+  assessmentQuestions: { text: string; options: string[] }[] = [];
+  assessmentAnswers: number[] = [];
+  assessmentStep = 0;
+  sessionSummary = '';
+
+  readonly modes = [
+    { id: 'libre' as const, label: 'Conversation libre', icon: '💬' },
+    { id: 'dass21' as const, label: 'DASS-21', icon: '📋' },
+    { id: 'phq9' as const, label: 'PHQ-9', icon: '📊' },
+    { id: 'gad7' as const, label: 'GAD-7', icon: '📈' },
+    { id: 'resume' as const, label: 'Résumé', icon: '📝' },
+  ];
 
   sessions: Session[] = [
     { id: 1, date: "Aujourd'hui", resume: 'Stress professionnel', score: 'LOW' },
@@ -183,10 +198,112 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
     }];
     this.currentScore = 'LOW';
     this.orientation = null;
+    this.sessionSummary = '';
     this.responseIndex = 0;
   }
 
   triggerSOS(): void {
     this.showSOS = true;
+  }
+
+  setMode(mode: 'libre' | 'dass21' | 'phq9' | 'gad7' | 'resume'): void {
+    this.activeMode = mode;
+    if (mode === 'libre') return;
+    if (mode === 'resume') {
+      this.generateSummary();
+      return;
+    }
+    this.startAssessment(mode);
+  }
+
+  private startAssessment(type: 'dass21' | 'phq9' | 'gad7'): void {
+    const pools: Record<string, { title: string; questions: { text: string; options: string[] }[] }> = {
+      dass21: {
+        title: 'DASS-21 — Dépistage stress, anxiété, dépression',
+        questions: [
+          { text: 'Je me suis senti(e) tendu(e) ou stressé(e)', options: ['Jamais', 'Parfois', 'Souvent', 'Presque toujours'] },
+          { text: 'J\'ai eu du mal à me calmer', options: ['Jamais', 'Parfois', 'Souvent', 'Presque toujours'] },
+          { text: 'Je me suis senti(e) triste ou déprimé(e)', options: ['Jamais', 'Parfois', 'Souvent', 'Presque toujours'] },
+        ]
+      },
+      phq9: {
+        title: 'PHQ-9 — Dépistage dépression',
+        questions: [
+          { text: 'Peu d\'intérêt ou de plaisir à faire les choses', options: ['Jamais', 'Plusieurs jours', 'Plus de la moitié', 'Presque chaque jour'] },
+          { text: 'Sentiment de déprime ou d\'espoir perdu', options: ['Jamais', 'Plusieurs jours', 'Plus de la moitié', 'Presque chaque jour'] },
+          { text: 'Difficultés à dormir ou sommeil excessif', options: ['Jamais', 'Plusieurs jours', 'Plus de la moitié', 'Presque chaque jour'] },
+        ]
+      },
+      gad7: {
+        title: 'GAD-7 — Dépistage anxiété généralisée',
+        questions: [
+          { text: 'Sentiment de nervosité, d\'anxiété ou de tension', options: ['Jamais', 'Plusieurs jours', 'Plus de la moitié', 'Presque chaque jour'] },
+          { text: 'Incapable d\'arrêter ou de contrôler l\'inquiétude', options: ['Jamais', 'Plusieurs jours', 'Plus de la moitié', 'Presque chaque jour'] },
+          { text: 'Inquiétude excessive sur différents sujets', options: ['Jamais', 'Plusieurs jours', 'Plus de la moitié', 'Presque chaque jour'] },
+        ]
+      }
+    };
+    const pool = pools[type];
+    this.assessmentTitle = pool.title;
+    this.assessmentQuestions = pool.questions;
+    this.assessmentAnswers = [];
+    this.assessmentStep = 0;
+    this.showAssessment = true;
+  }
+
+  answerAssessment(value: number): void {
+    this.assessmentAnswers.push(value);
+    if (this.assessmentStep < this.assessmentQuestions.length - 1) {
+      this.assessmentStep++;
+    } else {
+      this.finishAssessment();
+    }
+  }
+
+  private finishAssessment(): void {
+    const total = this.assessmentAnswers.reduce((a, b) => a + b, 0);
+    const max = this.assessmentQuestions.length * 3;
+    const pct = Math.round((total / max) * 100);
+    let level = 'LOW';
+    let orientationType: string | undefined;
+    if (pct >= 70) { level = 'HIGH'; orientationType = 'psychologue'; }
+    else if (pct >= 40) { level = 'MEDIUM'; orientationType = this.activeMode === 'gad7' || this.activeMode === 'phq9' ? 'psychologue' : 'coach'; }
+    this.currentScore = level;
+    this.showAssessment = false;
+    const label = this.modes.find(m => m.id === this.activeMode)?.label || 'Évaluation';
+    this.messages.push({
+      id: Date.now(),
+      role: 'bot',
+      contenu: `Résultat ${label} : score ${total}/${max}. ${
+        level === 'HIGH'
+          ? 'Je pense qu\'un accompagnement professionnel pourrait vous être utile. Consultez nos psychologues.'
+          : level === 'MEDIUM'
+          ? 'Une attention particulière est recommandée. Je peux vous orienter vers un spécialiste adapté.'
+          : 'Votre score indique une situation relativement stable. Continuez à prendre soin de vous.'
+      }`,
+      timestamp: new Date().toISOString(),
+      etat: { score_risque: level, etat_detecte: this.activeMode }
+    });
+    if (orientationType) this.setOrientation(orientationType);
+    this.activeMode = 'libre';
+  }
+
+  generateSummary(): void {
+    const userMsgs = this.messages.filter(m => m.role === 'user');
+    const topics = userMsgs.map(m => m.contenu).join(' ').toLowerCase();
+    let orientation = 'Conversation de suivi général';
+    if (topics.includes('stress') || topics.includes('travail')) orientation = 'Coach — gestion du stress';
+    if (topics.includes('anxiété') || topics.includes('anxiete') || topics.includes('dépression')) orientation = 'Psychologue — suivi clinique';
+    this.sessionSummary = `Session du ${new Date().toLocaleDateString('fr-FR')}\n\n`
+      + `• Messages échangés : ${this.messages.length}\n`
+      + `• État détecté : ${this.currentScore}\n`
+      + `• Thèmes abordés : ${userMsgs.length ? userMsgs.slice(-3).map(m => m.contenu.slice(0, 40)).join(', ') : '—'}\n`
+      + `• Orientation suggérée : ${orientation}\n\n`
+      + `Ce résumé peut être transféré à votre psychologue lors d'une consultation.`;
+  }
+
+  closeAssessment(): void {
+    this.showAssessment = false;
+    this.activeMode = 'libre';
   }
 }

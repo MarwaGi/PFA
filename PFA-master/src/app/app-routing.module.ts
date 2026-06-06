@@ -17,8 +17,11 @@ import { HistoriqueComponent } from './historique/historique.component';
 import { AdminComponent } from './admin/admin.component';
 import { SosComponent } from './sos/sos.component';
 import { AuthGuard } from './auth/auth.guard';
+import { AdminGuard } from './auth/admin.guard';
 import { SpecialisteProfilComponent } from './specialiste-profil/specialiste-profil.component';
 import { SpecialisteDashboardComponent } from './specialiste-dashboard/specialiste-dashboard.component';
+import { ActivitesComponent } from './activites/activites.component';
+import { EvenementsComponent } from './evenements/evenements.component';
 
 const routes: Routes = [
   // ── Routes publiques ──────────────────────────────────────────────────────
@@ -34,10 +37,12 @@ const routes: Routes = [
   { path: 'psychologues', component: PsychologuesComponent,  canActivate: [AuthGuard] },
   { path: 'coaches',      component: CoachesComponent,       canActivate: [AuthGuard] },
   { path: 'groupes',      component: GroupesComponent,       canActivate: [AuthGuard] },
+  { path: 'activites',    component: ActivitesComponent,     canActivate: [AuthGuard] },
+  { path: 'evenements',   component: EvenementsComponent,    canActivate: [AuthGuard] },
   { path: 'chat',         component: ChatComponent,          canActivate: [AuthGuard] },
   { path: 'dashboard',    component: DashboardComponent,     canActivate: [AuthGuard] },
   { path: 'historique',   component: HistoriqueComponent,    canActivate: [AuthGuard] },
-  { path: 'admin',        component: AdminComponent,         canActivate: [AuthGuard] },
+  { path: 'admin',        component: AdminComponent,         canActivate: [AdminGuard] },
   { path: 'sos',          component: SosComponent,           canActivate: [AuthGuard] },
   { path: 'mon-profil-specialiste', component: SpecialisteProfilComponent, canActivate: [AuthGuard] },
   { path: 'mes-rdv',               component: SpecialisteDashboardComponent, canActivate: [AuthGuard] },
